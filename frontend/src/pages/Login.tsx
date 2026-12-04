@@ -1,3 +1,4 @@
+import { t, tx } from '../i18n'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
@@ -37,7 +38,7 @@ export default function Login() {
       const data = await api.resendConfirmation(email)
       setError('')
       setUnconfirmed(false)
-      setNotice(data.message)
+      setNotice(t(data.message))
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -47,10 +48,10 @@ export default function Login() {
 
   return (
     <form className="card" onSubmit={onSubmit}>
-      <h2>Sign in</h2>
+      <h2>{t('Sign in')}</h2>
 
       <label>
-        Email
+        {t('Email')}
         <input
           type="email"
           autoComplete="email"
@@ -60,7 +61,7 @@ export default function Login() {
         />
       </label>
       <label>
-        Password
+        {t('Password')}
         <input
           type="password"
           autoComplete="current-password"
@@ -77,7 +78,7 @@ export default function Login() {
       )}
       {unconfirmed && (
         <button type="button" className="secondary" onClick={resend} disabled={busy}>
-          Resend confirmation email
+          {t('Resend confirmation email')}
         </button>
       )}
       {notice && (
@@ -87,13 +88,13 @@ export default function Login() {
       )}
 
       <button type="submit" disabled={busy}>
-        Sign in
+        {t('Sign in')}
       </button>
       <p className="hint">
-        <Link to="/forgot-password">Forgot your password?</Link>
+        <Link to="/forgot-password">{t('Forgot your password?')}</Link>
       </p>
       <p className="hint">
-        No account yet? <Link to="/register">Create one</Link>
+        {tx('No account yet? {link}', { link: <Link to="/register">{t('Create one')}</Link> })}
       </p>
     </form>
   )

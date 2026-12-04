@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useState } from 'react'
 import { friendsApi } from '../api'
 import type { Friend, FriendInput } from '../api'
@@ -39,15 +40,15 @@ function FriendForm({ friend, onClose, onSave }: FormProps) {
 
   return (
     <FormModal
-      title={friend ? 'Edit friend' : 'New friend'}
-      submitLabel={friend ? 'Save' : 'Add friend'}
+      title={friend ? t('Edit friend') : t('New friend')}
+      submitLabel={friend ? t('Save') : t('Add friend')}
       onClose={onClose}
       onSubmit={() => onSave(values)}
     >
       <div className="form-grid">
         {FIELDS.map(({ key, label, type = 'text', required }) => (
           <label key={key} className={key === 'address' ? 'span-2' : undefined}>
-            {label}
+            {t(label)}
             <input
               type={type}
               value={values[key]}
@@ -81,8 +82,8 @@ export default function Friends() {
         <button
           type="button"
           className="icon-button"
-          aria-label={`Message ${fullName(friend)}`}
-          title="Message"
+          aria-label={t('Message {name}', { name: fullName(friend) })}
+          title={t('Message')}
           onClick={() => messenger.open(friend.email)}
         >
           <Icon name="chat" />
@@ -90,8 +91,8 @@ export default function Friends() {
         <button
           type="button"
           className="icon-button"
-          aria-label={`Edit ${fullName(friend)}`}
-          title="Edit"
+          aria-label={t('Edit {name}', { name: fullName(friend) })}
+          title={t('Edit')}
           onClick={() => setEditing(friend)}
         >
           <Icon name="edit" />
@@ -99,8 +100,8 @@ export default function Friends() {
         <button
           type="button"
           className="icon-button"
-          aria-label={`Delete ${fullName(friend)}`}
-          title="Delete"
+          aria-label={t('Delete {name}', { name: fullName(friend) })}
+          title={t('Delete')}
           onClick={() => setDeleting(friend)}
         >
           <Icon name="trash" />
@@ -113,13 +114,13 @@ export default function Friends() {
     <div className="page">
       <div className="page-header">
         <div>
-          <h2>Friends</h2>
-          <p className="hint">People you can send links to from Drive and Photos, and chat with in Messenger.</p>
+          <h2>{t('Friends')}</h2>
+          <p className="hint">{t('People you can send links to from Drive and Photos, and chat with in Messenger.')}</p>
         </div>
         <div className="toolbar">
           <ViewToggle mode={mode} onChange={setMode} />
           <button type="button" onClick={() => setEditing('new')}>
-            <Icon name="plus" size={18} /> New friend
+            <Icon name="plus" size={18} /> {t('New friend')}
           </button>
         </div>
       </div>
@@ -131,11 +132,11 @@ export default function Friends() {
       )}
 
       {loading ? (
-        <p>Loading…</p>
+        <p>{t('Loading…')}</p>
       ) : items.length === 0 ? (
-        <p className="empty">No friends yet. Add the people you want to share with.</p>
+        <p className="empty">{t('No friends yet. Add the people you want to share with.')}</p>
       ) : mode === 'grid' ? (
-        <ul className="card-grid" aria-label="Friends">
+        <ul className="card-grid" aria-label={t('Friends')}>
           {items.map((friend) => (
             <li key={friend.id} aria-label={fullName(friend)}>
               <div className="card-head">
@@ -158,14 +159,14 @@ export default function Friends() {
           <table className="table">
             <thead>
               <tr>
-                <th>First name</th>
-                <th>Last name</th>
-                <th>Email</th>
-                <th>Address</th>
-                <th>Country</th>
-                <th>Mobile</th>
+                <th>{t('First name')}</th>
+                <th>{t('Last name')}</th>
+                <th>{t('Email')}</th>
+                <th>{t('Address')}</th>
+                <th>{t('Country')}</th>
+                <th>{t('Mobile')}</th>
                 <th>
-                  <span className="visually-hidden">Actions</span>
+                  <span className="visually-hidden">{t('Actions')}</span>
                 </th>
               </tr>
             </thead>
@@ -198,9 +199,12 @@ export default function Friends() {
 
       {deleting && (
         <ConfirmDialog
-          title="Delete friend"
-          message={`Delete ${deleting.first_name} ${deleting.last_name} (${deleting.email})?`}
-          confirmLabel="Delete"
+          title={t('Delete friend')}
+          message={t('Delete {name} ({email})?', {
+            name: `${deleting.first_name} ${deleting.last_name}`.trim(),
+            email: deleting.email,
+          })}
+          confirmLabel={t('Delete')}
           onClose={() => setDeleting(null)}
           onConfirm={() => remove(deleting.id)}
         />

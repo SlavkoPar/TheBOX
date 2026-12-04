@@ -1,3 +1,4 @@
+import { count, t, tx } from '../i18n'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -35,7 +36,7 @@ export default function ShareDialog({
   const [message, setMessage] = useState('')
   const [name, setName] = useState(() => {
     const all = [...folders, ...files]
-    return all.length === 1 ? all[0].name : `${all[0]?.name ?? ''} and ${all.length - 1} more`
+    return all.length === 1 ? all[0].name : t('{name} and {n} more', { name: all[0]?.name ?? '', n: all.length - 1 })
   })
   // Set once the package exists: if only the email step failed, a retry sends that package
   // and does not make a second one.
@@ -43,18 +44,17 @@ export default function ShareDialog({
   const [result, setResult] = useState<ShareResult | null>(null)
   const { busy, error, setError, run } = useAction()
 
-  const plural = files.length === 1 ? noun : `${noun}s`
   const counts = [
-    folders.length > 0 && `${folders.length} ${folderNoun}${folders.length === 1 ? '' : 's'}`,
-    files.length > 0 && `${files.length} ${plural}`,
+    folders.length > 0 && count(folders.length, folderNoun),
+    files.length > 0 && count(files.length, noun),
   ].filter(Boolean)
-  const title = `Share ${counts.join(' and ')}`
+  const title = t('Share {items}', { items: counts.join(t(' and ')) })
   const hasEncrypted = files.some((file) => file.is_encrypted)
 
   async function submit(event: FormEvent) {
     event.preventDefault()
     if (chosen.size === 0) {
-      setError('Select at least one friend.')
+      setError(t('Select at least one friend.'))
       return
     }
     await run(async () => {
@@ -80,32 +80,32 @@ export default function ShareDialog({
         <div className="form">
           {result.sent.length > 0 && (
             <p className="notice" role="status">
-              Link emailed to {result.sent.join(', ')}.
+              {t('Link emailed to {emails}.', { emails: result.sent.join(', ') })}
             </p>
           )}
           {result.failed.length > 0 && (
             <p className="error" role="alert">
-              The email could not be sent to {result.failed.join(', ')}. You can send them the
-              link yourself.
+              {t('The email could not be sent to {emails}. You can send them the link yourself.', { emails: result.failed.join(', ') })}
             </p>
           )}
           <label>
-            Link
+            {t('Link')}
             <input readOnly value={result.link} onFocus={(event) => event.target.select()} />
           </label>
           <p className="hint">
-            Saved as the package “{name.trim()}”. See what was sent, change it or send it again in{' '}
-            <Link to="/packages">Packages</Link>.
+            {tx('Saved as the package “{name}”. See what was sent, change it or send it again in {link}.', {
+              name: name.trim(),
+              link: <Link to="/packages">{t('Packages')}</Link>,
+            })}
           </p>
           {hasEncrypted && (
             <p className="hint">
-              Encrypted documents open only with their password. Give it to the friends
-              yourself — it is not in the email.
+              {t('Encrypted documents open only with their password. Give it to the friends yourself — it is not in the email.')}
             </p>
           )}
           <div className="form-actions">
             <button type="button" onClick={onClose}>
-              Done
+              {t('Done')}
             </button>
           </div>
         </div>
@@ -119,7 +119,7 @@ export default function ShareDialog({
         <ul className="share-files">
           {folders.map((folder) => (
             <li key={`folder-${folder.id}`}>
-              {folder.name} <small>(everything in this {folderNoun})</small>
+              {folder.name} <small>{t(`(everything in this ${folderNoun})`)}</small>
             </li>
           ))}
           {files.map((file) => (
@@ -128,7 +128,7 @@ export default function ShareDialog({
         </ul>
 
         <label>
-          Package name
+          {t('Package name')}
           <input value={name} required onChange={(event) => setName(event.target.value)} />
         </label>
 
@@ -140,16 +140,18 @@ export default function ShareDialog({
         />
 
         <label>
-          Message (optional)
+          {t('Message (optional)')}
           <textarea rows={3} value={message} onChange={(event) => setMessage(event.target.value)} />
         </label>
 
         <p className="hint">
-          Each friend gets an email with a link to view or download{' '}
-          {folders.length === 0 && files.length === 1 ? `this ${noun}` : `these ${noun}s`}. Anyone
-          with the link can open it. It is saved as a package in Packages.
+          {t(
+            `Each friend gets an email with a link to view or download ${
+              folders.length === 0 && files.length === 1 ? `this ${noun}` : `these ${noun}s`
+            }. Anyone with the link can open it. It is saved as a package in Packages.`,
+          )}
           {folders.length > 0 &&
-            ` A shared ${folderNoun} shows what is in it when the link is opened, including what is added later.`}
+            ` ${t(`A shared ${folderNoun} shows what is in it when the link is opened, including what is added later.`)}`}
         </p>
 
         {error && (
@@ -160,10 +162,10 @@ export default function ShareDialog({
 
         <div className="form-actions">
           <button type="button" className="secondary" onClick={onClose} disabled={busy}>
-            Cancel
+            {t('Cancel')}
           </button>
           <button type="submit" disabled={busy || !friends || friends.length === 0}>
-            Send link
+            {t('Send link')}
           </button>
         </div>
       </form>

@@ -1,3 +1,4 @@
+import { t, tx } from '../i18n'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { summaryApi } from '../api'
@@ -31,14 +32,14 @@ export default function Home() {
     <div className="page">
       <div className="page-header">
         <div>
-          <h2>Welcome</h2>
+          <h2>{t('Welcome')}</h2>
           <p className="hint">
-            Signed in as <strong>{user?.email}</strong>.
+            {tx('Signed in as {email}.', { email: <strong>{user?.email}</strong> })}
           </p>
         </div>
       </div>
 
-      <nav className="app-tiles" aria-label="Your apps">
+      <nav className="app-tiles" aria-label={t('Your apps')}>
         {appsFor(user).map((app) => (
           <Link
             key={app.id}
@@ -55,8 +56,8 @@ export default function Home() {
             <span className="app-icon">
               <Icon name={app.icon} size={28} />
             </span>
-            <strong>{app.name}</strong>
-            <small>{app.description}</small>
+            <strong>{t(app.name)}</strong>
+            <small>{t(app.description)}</small>
             {countsFor(app.id, summary) && <span className="app-counts">{countsFor(app.id, summary)}</span>}
           </Link>
         ))}

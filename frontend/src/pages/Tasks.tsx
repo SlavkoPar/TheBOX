@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -31,8 +32,8 @@ function TaskForm({ task, lists, onClose, onSave }: EditProps) {
 
   return (
     <FormModal
-      title={isSubtask ? 'Edit subtask' : 'Edit task'}
-      submitLabel="Save"
+      title={isSubtask ? t('Edit subtask') : t('Edit task')}
+      submitLabel={t('Save')}
       onClose={onClose}
       onSubmit={() =>
         onSave({
@@ -45,36 +46,36 @@ function TaskForm({ task, lists, onClose, onSave }: EditProps) {
       }
     >
       <label>
-        Title
+        {t('Title')}
         <input value={title} required onChange={(event) => setTitle(event.target.value)} />
       </label>
       <label>
-        Notes
+        {t('Notes')}
         <textarea rows={4} value={notes} onChange={(event) => setNotes(event.target.value)} />
       </label>
       <label>
-        Due date
+        {t('Due date')}
         <input type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} />
       </label>
       {!isSubtask && (
         <>
           <label>
-            Repeat
+            {t('Repeat')}
             <select value={repeat} onChange={(event) => setRepeat(event.target.value as Repeat)}>
               {REPEATS.map((value) => (
                 <option key={value} value={value}>
-                  {REPEAT_LABELS[value]}
+                  {t(REPEAT_LABELS[value])}
                 </option>
               ))}
             </select>
           </label>
           {repeat !== 'none' && (
-            <p className="hint">When you complete this task, the next one is added automatically.</p>
+            <p className="hint">{t('When you complete this task, the next one is added automatically.')}</p>
           )}
           <label>
-            List
+            {t('List')}
             <select value={listId} onChange={(event) => setListId(event.target.value)}>
-              <option value="">{DEFAULT_LIST}</option>
+              <option value="">{t(DEFAULT_LIST)}</option>
               {lists.map((list) => (
                 <option key={list.id} value={list.id}>
                   {list.name}
@@ -160,7 +161,7 @@ export default function Tasks() {
           <input
             type="checkbox"
             checked={task.is_done}
-            aria-label={task.is_done ? `Mark “${task.title}” as not done` : `Mark “${task.title}” as done`}
+            aria-label={t(task.is_done ? 'Mark “{title}” as not done' : 'Mark “{title}” as done', { title: task.title })}
             onChange={() => action.run(() => tasks.update(task.id, { is_done: !task.is_done }))}
           />
           <div className="task-body">
@@ -169,13 +170,12 @@ export default function Tasks() {
             <span className="task-meta">
               {task.due_date && (
                 <span className={overdue ? 'task-due overdue' : 'task-due'}>
-                  {overdue ? 'Overdue: ' : 'Due '}
-                  {formatDate(task.due_date)}
+                  {t(overdue ? 'Overdue: {date}' : 'Due {date}', { date: formatDate(task.due_date) })}
                 </span>
               )}
               {task.repeat !== 'none' && (
                 <span className="task-due">
-                  <Icon name="repeat" size={13} /> {REPEAT_LABELS[task.repeat]}
+                  <Icon name="repeat" size={13} /> {t(REPEAT_LABELS[task.repeat])}
                 </span>
               )}
             </span>
@@ -184,8 +184,8 @@ export default function Tasks() {
             <button
               type="button"
               className="icon-button"
-              aria-label={`Add a subtask to “${task.title}”`}
-              title="Add subtask"
+              aria-label={t('Add a subtask to “{name}”', { name: task.title })}
+              title={t('Add subtask')}
               onClick={() => setAddingTo(task)}
             >
               <Icon name="plus" />
@@ -194,8 +194,8 @@ export default function Tasks() {
           <button
             type="button"
             className="icon-button"
-            aria-label={`Edit “${task.title}”`}
-            title="Edit"
+            aria-label={t('Edit “{name}”', { name: task.title })}
+            title={t('Edit')}
             onClick={() => setEditing(task)}
           >
             <Icon name="edit" />
@@ -203,15 +203,15 @@ export default function Tasks() {
           <button
             type="button"
             className="icon-button"
-            aria-label={`Delete “${task.title}”`}
-            title="Delete"
+            aria-label={t('Delete “{name}”', { name: task.title })}
+            title={t('Delete')}
             onClick={() => setDeleting(task)}
           >
             <Icon name="trash" />
           </button>
         </div>
         {children.length > 0 && (
-          <ul className="subtask-list" aria-label={`Subtasks of “${task.title}”`}>
+          <ul className="subtask-list" aria-label={t('Subtasks of “{name}”', { name: task.title })}>
             {children.map((child) => row(child, true))}
           </ul>
         )}
@@ -224,8 +224,8 @@ export default function Tasks() {
 
   return (
     <div className="page tasks-page">
-      <aside className="task-lists" aria-label="Lists">
-        <h3>Lists</h3>
+      <aside className="task-lists" aria-label={t('Lists')}>
+        <h3>{t('Lists')}</h3>
         <ul>
           {[null, ...lists.items].map((list) => {
             const id = list?.id ?? null
@@ -238,7 +238,7 @@ export default function Tasks() {
                   onClick={() => showList(id)}
                 >
                   <Icon name="list" size={18} />
-                  <span>{list?.name ?? DEFAULT_LIST}</span>
+                  <span>{list?.name ?? t(DEFAULT_LIST)}</span>
                   <small>{openCount(id) || ''}</small>
                 </button>
               </li>
@@ -246,22 +246,22 @@ export default function Tasks() {
           })}
         </ul>
         <button type="button" className="secondary" onClick={() => setListDialog({ kind: 'new' })}>
-          <Icon name="plus" size={18} /> New list
+          <Icon name="plus" size={18} /> {t('New list')}
         </button>
       </aside>
 
       <section className="task-main">
         <div className="page-header">
-          <h2>{currentList?.name ?? DEFAULT_LIST}</h2>
+          <h2>{currentList?.name ?? t(DEFAULT_LIST)}</h2>
           <div className="toolbar">
             <ViewToggle mode={mode} onChange={setMode} />
             {currentList && (
               <>
                 <button type="button" className="secondary" onClick={() => setListDialog({ kind: 'rename', list: currentList })}>
-                  Rename list
+                  {t('Rename list')}
                 </button>
                 <button type="button" className="secondary" onClick={() => setListDialog({ kind: 'delete', list: currentList })}>
-                  Delete list
+                  {t('Delete list')}
                 </button>
               </>
             )}
@@ -270,20 +270,20 @@ export default function Tasks() {
 
         <form className="inline-form" onSubmit={add}>
           <input
-            aria-label="New task"
-            placeholder="Add a task"
+            aria-label={t('New task')}
+            placeholder={t('Add a task')}
             value={title}
             required
             onChange={(event) => setTitle(event.target.value)}
           />
           <input
             type="date"
-            aria-label="Due date"
+            aria-label={t('Due date')}
             value={dueDate}
             onChange={(event) => setDueDate(event.target.value)}
           />
           <button type="submit" disabled={action.busy}>
-            <Icon name="plus" size={18} /> Add
+            <Icon name="plus" size={18} /> {t('Add')}
           </button>
         </form>
 
@@ -294,15 +294,15 @@ export default function Tasks() {
         )}
 
         {loading ? (
-          <p>Loading…</p>
+          <p>{t('Loading…')}</p>
         ) : open.length + done.length === 0 ? (
-          <p className="empty">Nothing to do yet. Add your first task above.</p>
+          <p className="empty">{t('Nothing to do yet. Add your first task above.')}</p>
         ) : (
           <>
             {open.length === 0 ? (
-              <p className="empty">All done.</p>
+              <p className="empty">{t('All done.')}</p>
             ) : (
-              <ul className={listClass} aria-label="Open tasks">
+              <ul className={listClass} aria-label={t('Open tasks')}>
                 {open.map((task) => row(task))}
               </ul>
             )}
@@ -315,10 +315,10 @@ export default function Tasks() {
                   aria-expanded={showDone}
                   onClick={() => setShowDone(!showDone)}
                 >
-                  {showDone ? 'Hide' : 'Show'} completed ({done.length})
+                  {t(showDone ? 'Hide completed ({n})' : 'Show completed ({n})', { n: done.length })}
                 </button>
                 {showDone && (
-                  <ul className={listClass} aria-label="Completed tasks">
+                  <ul className={listClass} aria-label={t('Completed tasks')}>
                     {done.map((task) => row(task))}
                   </ul>
                 )}
@@ -339,9 +339,9 @@ export default function Tasks() {
 
       {addingTo && (
         <PromptDialog
-          title={`Add a subtask to “${addingTo.title}”`}
-          label="Subtask"
-          submitLabel="Add subtask"
+          title={t('Add a subtask to “{name}”', { name: addingTo.title })}
+          label={t('Subtask')}
+          submitLabel={t('Add subtask')}
           onClose={() => setAddingTo(null)}
           onSubmit={(subtitle) =>
             tasks.create({
@@ -359,13 +359,13 @@ export default function Tasks() {
 
       {deleting && (
         <ConfirmDialog
-          title="Delete task"
+          title={t('Delete task')}
           message={
             (subtasks.get(deleting.id)?.length ?? 0) > 0
-              ? `Delete “${deleting.title}” and its subtasks?`
-              : `Delete “${deleting.title}”?`
+              ? t('Delete “{title}” and its subtasks?', { title: deleting.title })
+              : t('Delete “{title}”?', { title: deleting.title })
           }
-          confirmLabel="Delete"
+          confirmLabel={t('Delete')}
           onClose={() => setDeleting(null)}
           onConfirm={() => tasks.remove(deleting.id)}
         />
@@ -373,9 +373,9 @@ export default function Tasks() {
 
       {listDialog?.kind === 'new' && (
         <PromptDialog
-          title="New list"
-          label="Name"
-          submitLabel="Create"
+          title={t('New list')}
+          label={t('Name')}
+          submitLabel={t('Create')}
           onClose={() => setListDialog(null)}
           onSubmit={async (name) => {
             const created = await taskListsApi.create({ name })
@@ -387,9 +387,9 @@ export default function Tasks() {
 
       {listDialog?.kind === 'rename' && (
         <PromptDialog
-          title="Rename list"
-          label="Name"
-          submitLabel="Rename"
+          title={t('Rename list')}
+          label={t('Name')}
+          submitLabel={t('Rename')}
           initial={listDialog.list.name}
           onClose={() => setListDialog(null)}
           onSubmit={(name) => lists.update(listDialog.list.id, { name })}
@@ -398,9 +398,9 @@ export default function Tasks() {
 
       {listDialog?.kind === 'delete' && (
         <ConfirmDialog
-          title="Delete list"
-          message={`Delete the list “${listDialog.list.name}” and all the tasks in it?`}
-          confirmLabel="Delete"
+          title={t('Delete list')}
+          message={t('Delete the list “{name}” and all the tasks in it?', { name: listDialog.list.name })}
+          confirmLabel={t('Delete')}
           onClose={() => setListDialog(null)}
           onConfirm={async () => {
             await lists.remove(listDialog.list.id)

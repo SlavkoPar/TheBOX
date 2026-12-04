@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useEffect, useMemo, useState } from 'react'
 import { errorMessage, filesApi } from '../api'
 import type { FileApp, Listing } from '../api'
@@ -56,7 +57,7 @@ export default function ItemPicker({ picked, onChange }: Props) {
 
   return (
     <div className="item-picker">
-      <div className="toolbar" role="group" aria-label="Choose from">
+      <div className="toolbar" role="group" aria-label={t('Choose from')}>
         {(Object.keys(FILE_APP_NAMES) as FileApp[]).map((name) => (
           <button
             key={name}
@@ -65,14 +66,14 @@ export default function ItemPicker({ picked, onChange }: Props) {
             aria-pressed={name === app}
             onClick={() => open(name, null)}
           >
-            <Icon name={name} size={18} /> {FILE_APP_NAMES[name]}
+            <Icon name={name} size={18} /> {t(FILE_APP_NAMES[name])}
           </button>
         ))}
       </div>
 
-      <nav className="picker-path" aria-label="Folder path">
+      <nav className="picker-path" aria-label={t('Folder path')}>
         <button type="button" className="link-button" onClick={() => open(app, null)}>
-          {FILE_APP_NAMES[app]}
+          {t(FILE_APP_NAMES[app])}
         </button>
         {listing?.breadcrumbs.map((crumb) => (
           <span key={crumb.id} className="crumb">
@@ -89,11 +90,11 @@ export default function ItemPicker({ picked, onChange }: Props) {
           {error}
         </p>
       )}
-      {!listing && !error && <p>Loading…</p>}
-      {empty && <p className="hint">Nothing here.</p>}
+      {!listing && !error && <p>{t('Loading…')}</p>}
+      {empty && <p className="hint">{t('Nothing here.')}</p>}
 
       {listing && !empty && (
-        <ul className="picker-list" aria-label="Files and folders">
+        <ul className="picker-list" aria-label={t('Files and folders')}>
           {listing.folders.map((folder) => {
             const item: PickedItem = { kind: 'folder', id: folder.id, app, name: folder.name, path }
             return (
@@ -101,13 +102,13 @@ export default function ItemPicker({ picked, onChange }: Props) {
                 <input
                   type="checkbox"
                   checked={keys.has(itemKey(item))}
-                  aria-label={`Select folder ${folder.name}`}
+                  aria-label={t('Select folder {name}', { name: folder.name })}
                   onChange={() => toggle(item)}
                 />
                 <button
                   type="button"
                   className="item-name link-button"
-                  aria-label={`Open folder ${folder.name}`}
+                  aria-label={t('Open folder {name}', { name: folder.name })}
                   onClick={() => open(app, folder.id)}
                 >
                   <Icon name="folder" /> {folder.name}
@@ -123,7 +124,7 @@ export default function ItemPicker({ picked, onChange }: Props) {
                   <input
                     type="checkbox"
                     checked={keys.has(itemKey(item))}
-                    aria-label={`Select ${file.name}`}
+                    aria-label={t('Select {name}', { name: file.name })}
                     onChange={() => toggle(item)}
                   />
                   <span className="item-name">
@@ -139,8 +140,8 @@ export default function ItemPicker({ picked, onChange }: Props) {
 
       <p className="hint" aria-live="polite">
         {picked.length === 0
-          ? 'Tick files and folders. You can open other folders and keep ticking.'
-          : `${picked.length} selected. A ticked folder brings everything in it.`}
+          ? t('Tick files and folders. You can open other folders and keep ticking.')
+          : t('{n} selected. A ticked folder brings everything in it.', { n: picked.length })}
       </p>
     </div>
   )

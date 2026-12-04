@@ -1,5 +1,6 @@
 // Dialogs of the file browser: Office preview, move to folder, shared links, slideshow.
 
+import { ltr, t, tx } from '../i18n'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { errorMessage } from '../api'
@@ -34,7 +35,7 @@ function useLoaded<T>(load: () => Promise<T>) {
 // --- Preview of Word / Excel / PowerPoint files -----------------------------------------
 
 function Grid({ rows }: { rows: string[][] }) {
-  if (rows.length === 0) return <p className="hint">This sheet is empty.</p>
+  if (rows.length === 0) return <p className="hint">{t('This sheet is empty.')}</p>
   return (
     <div className="table-wrap">
       <table className="table preview-table">
@@ -90,7 +91,7 @@ function PreviewBody({ preview }: { preview: Preview }) {
     <ol className="preview-slides">
       {preview.slides.map((slide, index) => (
         <li key={index}>
-          <h3>{slide.title || `Slide ${index + 1}`}</h3>
+          <h3>{slide.title || t('Slide {n}', { n: index + 1 })}</h3>
           {slide.lines.map((line, i) => (
             <p key={i}>{line}</p>
           ))}
@@ -112,13 +113,13 @@ export function PreviewDialog({ api, file, onClose }: { api: FilesApi; file: Fil
             {error}
           </p>
         )}
-        {!preview && !error && <p>Loading preview…</p>}
+        {!preview && !error && <p>{t('Loading preview…')}</p>}
         {preview && <PreviewBody preview={preview} />}
-        {preview?.truncated && <p className="hint">Only the beginning is shown. Download the file to see all of it.</p>}
-        <p className="hint">Text-only preview: formatting and pictures are not shown.</p>
+        {preview?.truncated && <p className="hint">{t('Only the beginning is shown. Download the file to see all of it.')}</p>}
+        <p className="hint">{t('Text-only preview: formatting and pictures are not shown.')}</p>
         <div className="form-actions">
           <a className="button" href={api.contentUrl(file.id, true)}>
-            <Icon name="download" size={18} /> Download
+            <Icon name="download" size={18} /> {t('Download')}
           </a>
         </div>
       </div>
@@ -160,7 +161,7 @@ export function MoveDialog({ api, files, folders, rootName, onClose, onMoved }: 
   const [target, setTarget] = useState<number | null | undefined>(undefined)
 
   const count = files.length + folders.length
-  const single = count === 1 ? (files[0] ?? folders[0]).name : `${count} items`
+  const single = count === 1 ? (files[0] ?? folders[0]).name : t('{n} items', { n: count })
 
   // A folder cannot be moved into itself or into something inside it.
   const blocked = useMemo(() => {
@@ -179,7 +180,7 @@ export function MoveDialog({ api, files, folders, rootName, onClose, onMoved }: 
   }, [all, folders])
 
   async function move() {
-    if (target === undefined) throw new Error('Choose where to move to.')
+    if (target === undefined) throw new Error(t('Choose where to move to.'))
     try {
       for (const folder of folders) await api.moveFolder(folder.id, target)
       for (const file of files) await api.moveFile(file.id, target)
@@ -189,22 +190,22 @@ export function MoveDialog({ api, files, folders, rootName, onClose, onMoved }: 
   }
 
   return (
-    <FormModal title={`Move ${single}`} submitLabel="Move here" onClose={onClose} onSubmit={move}>
+    <FormModal title={t('Move {name}', { name: single })} submitLabel={t('Move here')} onClose={onClose} onSubmit={move}>
       {error && (
         <p className="error" role="alert">
           {error}
         </p>
       )}
-      {!all && !error && <p>Loading folders…</p>}
+      {!all && !error && <p>{t('Loading folders…')}</p>}
       {all && (
         <fieldset className="folder-picker">
-          <legend>Move to</legend>
+          <legend>{t('Move to')}</legend>
           <label className="check">
             <input type="radio" name="target" checked={target === null} onChange={() => setTarget(null)} />
-            <Icon name="drive" size={18} /> {rootName} (top level)
+            <Icon name="drive" size={18} /> {t('{name} (top level)', { name: rootName })}
           </label>
           {tree(all).map(({ folder, depth }) => (
-            <label className="check" key={folder.id} style={{ paddingLeft: 20 * (depth + 1) }}>
+            <label className="check" key={folder.id} style={{ paddingInlineStart: 20 * (depth + 1) }}>
               <input
                 type="radio"
                 name="target"
@@ -241,12 +242,12 @@ export function SharedLinksDialog({ api, noun, onClose }: { api: FilesApi; noun:
       await navigator.clipboard.writeText(link.link)
       setCopied(link.id)
     } catch {
-      action.setError('Could not copy. Select the link and copy it yourself.')
+      action.setError(t('Could not copy. Select the link and copy it yourself.'))
     }
   }
 
   return (
-    <Modal title="Shared links" onClose={onClose} wide>
+    <Modal title={t('Shared links')} onClose={onClose} wide>
       <div className="form">
         {(error || action.error) && (
           <p className="error" role="alert">
@@ -254,12 +255,13 @@ export function SharedLinksDialog({ api, noun, onClose }: { api: FilesApi; noun:
           </p>
         )}
         <p className="hint">
-          What you share now is saved as a package: find it in <Link to="/packages">Packages</Link>.
-          Links sent before that are listed here.
+          {tx('What you share now is saved as a package: find it in {link}. Links sent before that are listed here.', {
+            link: <Link to="/packages">{t('Packages')}</Link>,
+          })}
         </p>
-        {!links && !error && <p>Loading…</p>}
+        {!links && !error && <p>{t('Loading…')}</p>}
         {links?.length === 0 && (
-          <p className="empty">No earlier links.</p>
+          <p className="empty">{t('No earlier links.')}</p>
         )}
         <ul className="link-list">
           {links?.map((link) => (
@@ -267,38 +269,40 @@ export function SharedLinksDialog({ api, noun, onClose }: { api: FilesApi; noun:
               <div className="link-head">
                 <strong>
                   {link.files.length === 0
-                    ? `No ${noun}s left`
+                    ? t(`No ${noun}s left`)
                     : link.files.map((file) => file.name).join(', ')}
                 </strong>
-                {link.expired && <span className="badge badge-danger">Expired</span>}
+                {link.expired && <span className="badge badge-danger">{t('Expired')}</span>}
               </div>
               <p className="hint">
-                To {link.friends.map((r) => r.email).join(', ') || 'nobody'} · sent{' '}
-                {formatDate(link.created_at)}
-                {link.expires_at && !link.expired && ` · works until ${formatDate(link.expires_at)}`}
+                {t('To {emails} · sent {date}', {
+                  emails: link.friends.map((r) => r.email).join(', ') || t('nobody'),
+                  date: formatDate(link.created_at),
+                })}
+                {link.expires_at && !link.expired && ` · ${t('works until {date}', { date: formatDate(link.expires_at) })}`}
               </p>
               <div className="link-row">
                 <input
                   readOnly
                   value={link.link}
-                  aria-label={`Link sent ${formatDate(link.created_at)}`}
+                  aria-label={t('Link sent {name}', { name: formatDate(link.created_at) })}
                   onFocus={(event) => event.target.select()}
                 />
                 <button type="button" className="secondary" onClick={() => copy(link)}>
-                  {copied === link.id ? 'Copied' : 'Copy'}
+                  {copied === link.id ? t('Copied') : t('Copy')}
                 </button>
                 {confirming === link.id ? (
                   <>
                     <button type="button" className="danger" disabled={action.busy} onClick={() => revoke(link)}>
-                      Stop sharing
+                      {t('Stop sharing')}
                     </button>
                     <button type="button" className="secondary" onClick={() => setConfirming(null)}>
-                      Keep
+                      {t('Keep')}
                     </button>
                   </>
                 ) : (
                   <button type="button" className="secondary" onClick={() => setConfirming(link.id)}>
-                    Revoke
+                    {t('Revoke')}
                   </button>
                 )}
               </div>
@@ -348,9 +352,9 @@ export function Lightbox({ api, files, index, onIndex, onClose }: LightboxProps)
   }, [step])
 
   const details = [
-    file.width && file.height ? `${file.width} × ${file.height}` : null,
+    file.width && file.height ? ltr(`${file.width} × ${file.height}`) : null,
     formatBytes(file.size),
-    file.taken_at ? `Taken ${formatDate(file.taken_at)}` : null,
+    file.taken_at ? t('Taken {date}', { date: formatDate(file.taken_at) }) : null,
     file.camera,
   ].filter(Boolean)
 
@@ -359,29 +363,29 @@ export function Lightbox({ api, files, index, onIndex, onClose }: LightboxProps)
       <div className="lightbox">
         <div className="lightbox-stage">
           {many && (
-            <button type="button" className="icon-button" aria-label="Previous photo" onClick={() => step(-1)}>
+            <button type="button" className="icon-button" aria-label={t('Previous photo')} onClick={() => step(-1)}>
               <Icon name="left" size={28} />
             </button>
           )}
           <img src={api.contentUrl(file.id)} alt={file.name} />
           {many && (
-            <button type="button" className="icon-button" aria-label="Next photo" onClick={() => step(1)}>
+            <button type="button" className="icon-button" aria-label={t('Next photo')} onClick={() => step(1)}>
               <Icon name="right" size={28} />
             </button>
           )}
         </div>
         <p className="hint" aria-live="polite">
-          {many && `${index + 1} of ${files.length} · `}
+          {many && `${t('{n} of {total}', { n: index + 1, total: files.length })} · `}
           {details.join(' · ')}
         </p>
         <div className="toolbar">
           {many && (
             <button type="button" className="secondary" aria-pressed={playing} onClick={() => setPlaying(!playing)}>
-              {playing ? 'Pause slideshow' : 'Play slideshow'}
+              {playing ? t('Pause slideshow') : t('Play slideshow')}
             </button>
           )}
           <a className="button" href={api.contentUrl(file.id, true)}>
-            <Icon name="download" size={18} /> Download
+            <Icon name="download" size={18} /> {t('Download')}
           </a>
         </div>
       </div>

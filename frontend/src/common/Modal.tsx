@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useEffect, useId, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Icon } from './icons'
@@ -37,7 +38,7 @@ export function Modal({ title, onClose, children, wide = false }: ModalProps) {
       >
         <header className="modal-header">
           <h2 id={titleId}>{title}</h2>
-          <button type="button" className="icon-button" aria-label="Close" onClick={onClose}>
+          <button type="button" className="icon-button" aria-label={t('Close')} onClick={onClose}>
             <Icon name="close" />
           </button>
         </header>
@@ -86,7 +87,7 @@ export function FormModal({
         )}
         <div className="form-actions">
           <button type="button" className="secondary" onClick={onClose} disabled={busy}>
-            Cancel
+            {t('Cancel')}
           </button>
           <button type="submit" className={danger ? 'danger' : undefined} disabled={busy}>
             {submitLabel}

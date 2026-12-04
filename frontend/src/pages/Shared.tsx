@@ -1,3 +1,5 @@
+import { count, t } from '../i18n'
+import LanguageSelect from '../common/LanguageSelect'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { errorMessage, sharedApi } from '../api'
@@ -37,13 +39,13 @@ export default function Shared() {
   const noun = isPhotos ? 'photo' : isPackage ? 'file' : 'document'
   // Photos open as a gallery, documents as a list; the visitor can switch either way.
   const [mode, setMode] = useViewMode(`shared.${listing?.app ?? 'drive'}`, isPhotos ? 'grid' : 'list')
-  const listLabel = isPhotos ? 'Shared photos' : isPackage ? 'Shared files' : 'Shared documents'
+  const listLabel = isPhotos ? t('Shared photos') : isPackage ? t('Shared files') : t('Shared documents')
 
   function actions(file: SharedFile) {
     if (file.is_encrypted) {
       return (
         <button type="button" className="secondary" onClick={() => setUnlocking(file)}>
-          <Icon name="lock" size={18} /> Unlock and download
+          <Icon name="lock" size={18} /> {t('Unlock and download')}
         </button>
       )
     }
@@ -55,17 +57,17 @@ export default function Shared() {
             href={sharedApi.contentUrl(token, file.id)}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`View ${file.name}`}
+            aria-label={t('View {name}', { name: file.name })}
           >
-            View
+            {t('View')}
           </a>
         )}
         <a
           className="button"
           href={sharedApi.contentUrl(token, file.id, true)}
-          aria-label={`Download ${file.name}`}
+          aria-label={t('Download {name}', { name: file.name })}
         >
-          <Icon name="download" size={18} /> Download
+          <Icon name="download" size={18} /> {t('Download')}
         </a>
       </>
     )
@@ -75,19 +77,21 @@ export default function Shared() {
     <div className="shell">
       <header className="shell-header">
         <span className="brand">TheBOX</span>
+        <span className="spacer" />
+        <LanguageSelect />
       </header>
       <main className="shell-main">
         <div className="page page-narrow">
           {error && (
             <>
-              <h2>Link not available</h2>
+              <h2>{t('Link not available')}</h2>
               <p className="error" role="alert">
                 {error}
               </p>
             </>
           )}
 
-          {!error && !listing && <p>Loading…</p>}
+          {!error && !listing && <p>{t('Loading…')}</p>}
 
           {listing && (
             <>
@@ -96,12 +100,12 @@ export default function Shared() {
                   <h2>
                     {isPackage && listing.name
                       ? listing.name
-                      : `${listing.files.length} ${listing.files.length === 1 ? noun : `${noun}s`} shared with you`}
+                      : t('{items} shared with you', { items: count(listing.files.length, noun) })}
                   </h2>
                   <p className="hint">
-                    {isPackage && `${listing.files.length} ${listing.files.length === 1 ? noun : `${noun}s`} · `}
-                    From {listing.shared_by}
-                    {listing.expires_at && ` · link works until ${formatDate(listing.expires_at)}`}
+                    {isPackage && `${count(listing.files.length, noun)} · `}
+                    {t('From {name}', { name: listing.shared_by })}
+                    {listing.expires_at && ` · ${t('link works until {date}', { date: formatDate(listing.expires_at) })}`}
                   </p>
                 </div>
                 {listing.files.length > 0 && <ViewToggle mode={mode} onChange={setMode} />}
@@ -110,7 +114,7 @@ export default function Shared() {
               {listing.message && <blockquote className="share-message">{listing.message}</blockquote>}
 
               {listing.files.length === 0 && (
-                <p className="empty">The shared {noun}s are no longer available.</p>
+                <p className="empty">{t(`The shared ${noun}s are no longer available.`)}</p>
               )}
 
               {listing.files.length > 0 && mode === 'grid' && (
@@ -121,7 +125,7 @@ export default function Shared() {
                         <button
                           type="button"
                           className="photo-open file-tile"
-                          aria-label={`Unlock and download ${file.name}`}
+                          aria-label={t('Unlock and download {name}', { name: file.name })}
                           onClick={() => setUnlocking(file)}
                         >
                           <Icon name="lock" size={48} />
@@ -138,7 +142,7 @@ export default function Shared() {
                           ) : (
                             <>
                               <Icon name="file" size={48} />
-                              <span className="visually-hidden">Open {file.name}</span>
+                              <span className="visually-hidden">{t('Open {name}', { name: file.name })}</span>
                             </>
                           )}
                         </a>
@@ -149,8 +153,8 @@ export default function Shared() {
                           <a
                             className="icon-button"
                             href={sharedApi.contentUrl(token, file.id, true)}
-                            aria-label={`Download ${file.name}`}
-                            title="Download"
+                            aria-label={t('Download {name}', { name: file.name })}
+                            title={t('Download')}
                           >
                             <Icon name="download" />
                           </a>
@@ -171,7 +175,7 @@ export default function Shared() {
                       <small>
                         {file.path && `${file.path} · `}
                         {formatBytes(file.size)}
-                        {file.is_encrypted && ' · encrypted'}
+                        {file.is_encrypted && ` · ${t('encrypted')}`}
                       </small>
                       <span className="spacer" />
                       <span className="row-actions">{actions(file)}</span>
@@ -186,11 +190,11 @@ export default function Shared() {
 
       {unlocking && (
         <PromptDialog
-          title={`Unlock ${unlocking.name}`}
-          label="Password"
+          title={t('Unlock {name}', { name: unlocking.name })}
+          label={t('Password')}
           type="password"
-          submitLabel="Download"
-          hint={`This document is encrypted. Ask ${listing?.shared_by ?? 'the sender'} for the password.`}
+          submitLabel={t('Download')}
+          hint={t('This document is encrypted. Ask {name} for the password.', { name: listing?.shared_by ?? t('the sender') })}
           onClose={() => setUnlocking(null)}
           onSubmit={async (password) => {
             saveBlob(await sharedApi.decrypted(token, unlocking.id, password), unlocking.name)

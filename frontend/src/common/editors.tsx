@@ -1,5 +1,6 @@
 // In-app editors for Drive documents: plain text, rich text (HTML) and spreadsheets (CSV).
 
+import { t } from '../i18n'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { FileItem } from '../api'
 import { FormModal } from './Modal'
@@ -19,9 +20,9 @@ type EditorProps = {
 export function TextEditor({ file, initial, onClose, onSave }: EditorProps) {
   const [content, setContent] = useState(initial)
   return (
-    <FormModal title={file.name} submitLabel="Save" onClose={onClose} onSubmit={() => onSave(content)} wide>
+    <FormModal title={file.name} submitLabel={t('Save')} onClose={onClose} onSubmit={() => onSave(content)} wide>
       <label>
-        <span className="visually-hidden">Content</span>
+        <span className="visually-hidden">{t('Content')}</span>
         <textarea
           className="editor"
           rows={18}
@@ -63,19 +64,19 @@ export function RichTextEditor({ file, initial, onClose, onSave }: EditorProps) 
   return (
     <FormModal
       title={file.name}
-      submitLabel="Save"
+      submitLabel={t('Save')}
       onClose={onClose}
       onSubmit={() => onSave(cleanHtml(body.current?.innerHTML ?? ''))}
       wide
     >
-      <div className="rich-toolbar" role="toolbar" aria-label="Formatting">
+      <div className="rich-toolbar" role="toolbar" aria-label={t('Formatting')}>
         {FORMATS.map(({ label, command, value, text }) => (
           <button
             key={label}
             type="button"
             className="secondary"
-            aria-label={label}
-            title={label}
+            aria-label={t(label)}
+            title={t(label)}
             // Keep the text selection: a normal click would move focus to the button.
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => format(command, value)}
@@ -90,7 +91,7 @@ export function RichTextEditor({ file, initial, onClose, onSave }: EditorProps) 
         contentEditable
         role="textbox"
         aria-multiline="true"
-        aria-label="Document"
+        aria-label={t('Document')}
         suppressContentEditableWarning
       />
     </FormModal>
@@ -116,7 +117,7 @@ export function SheetEditor({ file, initial, onClose, onSave }: EditorProps) {
   }
 
   return (
-    <FormModal title={file.name} submitLabel="Save" onClose={onClose} onSubmit={save} wide>
+    <FormModal title={file.name} submitLabel={t('Save')} onClose={onClose} onSubmit={save} wide>
       <div className="sheet-wrap">
         <table className="sheet">
           <thead>
@@ -147,7 +148,7 @@ export function SheetEditor({ file, initial, onClose, onSave }: EditorProps) {
                   <button
                     type="button"
                     className="icon-button"
-                    aria-label={`Delete row ${r + 1}`}
+                    aria-label={t('Delete row {name}', { name: r + 1 })}
                     disabled={rows.length === 1}
                     onClick={() => setRows(rows.filter((_, i) => i !== r))}
                   >
@@ -161,10 +162,10 @@ export function SheetEditor({ file, initial, onClose, onSave }: EditorProps) {
       </div>
       <div className="toolbar">
         <button type="button" className="secondary" onClick={() => setRows([...rows, Array(width).fill('')])}>
-          <Icon name="plus" size={18} /> Add row
+          <Icon name="plus" size={18} /> {t('Add row')}
         </button>
         <button type="button" className="secondary" onClick={() => setRows(rows.map((row) => [...row, '']))}>
-          <Icon name="plus" size={18} /> Add column
+          <Icon name="plus" size={18} /> {t('Add column')}
         </button>
         <button
           type="button"
@@ -172,7 +173,7 @@ export function SheetEditor({ file, initial, onClose, onSave }: EditorProps) {
           disabled={width === 1}
           onClick={() => setRows(rows.map((row) => row.slice(0, -1)))}
         >
-          Remove last column
+          {t('Remove last column')}
         </button>
       </div>
     </FormModal>

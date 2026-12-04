@@ -1,3 +1,4 @@
+import { t, tx } from '../i18n'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
@@ -21,7 +22,7 @@ export default function Register() {
     event.preventDefault()
     setError('')
     if (password !== repeat) {
-      setError('The passwords do not match.')
+      setError(t('The passwords do not match.'))
       return
     }
     setBusy(true)
@@ -38,13 +39,14 @@ export default function Register() {
   if (sentTo) {
     return (
       <div className="card">
-        <h2>Check your inbox</h2>
+        <h2>{t('Check your inbox')}</h2>
         <p>
-          We sent a confirmation link to <strong>{sentTo}</strong>. Open it to activate your
-          account, then sign in.
+          {tx('We sent a confirmation link to {email}. Open it to activate your account, then sign in.', {
+            email: <strong>{sentTo}</strong>,
+          })}
         </p>
         <p className="hint">
-          <Link to="/login">Go to sign in</Link>
+          <Link to="/login">{t('Go to sign in')}</Link>
         </p>
       </div>
     )
@@ -52,10 +54,10 @@ export default function Register() {
 
   return (
     <form className="card" onSubmit={onSubmit}>
-      <h2>Create account</h2>
+      <h2>{t('Create account')}</h2>
 
       <label>
-        Email
+        {t('Email')}
         <input
           type="email"
           autoComplete="email"
@@ -65,7 +67,7 @@ export default function Register() {
         />
       </label>
       <label>
-        Password
+        {t('Password')}
         <input
           type="password"
           autoComplete="new-password"
@@ -74,10 +76,10 @@ export default function Register() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        <small>At least {MIN_PASSWORD_LENGTH} characters.</small>
+        <small>{t('At least {n} characters.', { n: MIN_PASSWORD_LENGTH })}</small>
       </label>
       <label>
-        Repeat password
+        {t('Repeat password')}
         <input
           type="password"
           autoComplete="new-password"
@@ -94,10 +96,10 @@ export default function Register() {
       )}
 
       <button type="submit" disabled={busy}>
-        Create account
+        {t('Create account')}
       </button>
       <p className="hint">
-        Already registered? <Link to="/login">Sign in</Link>
+        {tx('Already registered? {link}', { link: <Link to="/login">{t('Sign in')}</Link> })}
       </p>
     </form>
   )

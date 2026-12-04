@@ -1,7 +1,9 @@
 // Formatting and date helpers shared by the apps.
 
+import { locale, ltr } from '../i18n'
+
 export function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024) return ltr(`${bytes} B`)
   const units = ['KB', 'MB', 'GB']
   let value = bytes / 1024
   let unit = 0
@@ -9,7 +11,7 @@ export function formatBytes(bytes: number): string {
     value /= 1024
     unit += 1
   }
-  return `${value < 10 ? value.toFixed(1) : Math.round(value)} ${units[unit]}`
+  return ltr(`${value < 10 ? value.toFixed(1) : Math.round(value)} ${units[unit]}`)
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -32,11 +34,11 @@ export function parseDateKey(key: string): Date {
 
 export function formatDate(value: string | Date): string {
   const date = typeof value === 'string' && value.length === 10 ? parseDateKey(value) : new Date(value)
-  return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+  return date.toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 export function formatTime(value: string | Date): string {
-  return new Date(value).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+  return new Date(value).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
 }
 
 /** The 42 days (6 weeks, Monday first) shown for a month. */

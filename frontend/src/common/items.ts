@@ -1,6 +1,7 @@
 // Files and folders chosen for a package.
 
 import type { FileApp } from '../api'
+import { t } from '../i18n'
 
 /** A file or folder chosen for a package, with enough to show it without loading it again. */
 export type PickedItem = {
@@ -16,7 +17,7 @@ export const FILE_APP_NAMES: Record<FileApp, string> = { drive: 'Drive', photos:
 
 /** "Drive / Work / Reports" */
 export function locationOf(item: { app: FileApp; path: string }): string {
-  return [FILE_APP_NAMES[item.app], item.path].filter(Boolean).join(' / ')
+  return [t(FILE_APP_NAMES[item.app]), item.path].filter(Boolean).join(' / ')
 }
 
 /** Types the server lets a browser display; everything else is download-only. */

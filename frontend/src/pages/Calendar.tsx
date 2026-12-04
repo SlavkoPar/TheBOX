@@ -1,3 +1,4 @@
+import { locale, t, tx } from '../i18n'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { REPEAT_LABELS, eventsApi, friendsApi } from '../api'
@@ -72,7 +73,7 @@ function EventForm({ draft, friends, onClose, onSave, onDelete }: FormProps) {
     if (current == null || REMINDER_OPTIONS.some((o) => o.minutes === current)) {
       return REMINDER_OPTIONS
     }
-    return [...REMINDER_OPTIONS, { minutes: current, label: `${current} minutes before` }]
+    return [...REMINDER_OPTIONS, { minutes: current, label: t('{n} minutes before', { n: current }) }]
   }, [existing])
 
   function toggleInvite(id: number) {
@@ -95,13 +96,13 @@ function EventForm({ draft, friends, onClose, onSave, onDelete }: FormProps) {
       endsAt = new Date(end)
     }
     if (Number.isNaN(startsAt.getTime()) || Number.isNaN(endsAt.getTime())) {
-      return Promise.reject(new Error('Enter a start and an end.'))
+      return Promise.reject(new Error(t('Enter a start and an end.')))
     }
     if (endsAt < startsAt) {
-      return Promise.reject(new Error('The end must not be before the start.'))
+      return Promise.reject(new Error(t('The end must not be before the start.')))
     }
     if (repeat !== 'none' && repeatUntil && repeatUntil < dateKey(startsAt)) {
-      return Promise.reject(new Error('“Repeat until” must not be before the start.'))
+      return Promise.reject(new Error(t('“Repeat until” must not be before the start.')))
     }
     return onSave({
       title,
@@ -125,22 +126,22 @@ function EventForm({ draft, friends, onClose, onSave, onDelete }: FormProps) {
 
   return (
     <FormModal
-      title={existing ? 'Edit event' : 'New event'}
-      submitLabel={existing ? 'Save' : 'Add event'}
+      title={existing ? t('Edit event') : t('New event')}
+      submitLabel={existing ? t('Save') : t('Add event')}
       onClose={onClose}
       onSubmit={submit}
     >
       <label>
-        Title
+        {t('Title')}
         <input value={title} required autoFocus onChange={(e) => setTitle(e.target.value)} />
       </label>
       <label className="check">
         <input type="checkbox" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} />
-        All day
+        {t('All day')}
       </label>
       <div className="form-row">
         <label>
-          Start
+          {t('Start')}
           <input
             type={inputType}
             value={shown(start)}
@@ -149,7 +150,7 @@ function EventForm({ draft, friends, onClose, onSave, onDelete }: FormProps) {
           />
         </label>
         <label>
-          End
+          {t('End')}
           <input
             type={inputType}
             value={shown(end)}
@@ -160,40 +161,40 @@ function EventForm({ draft, friends, onClose, onSave, onDelete }: FormProps) {
       </div>
       <div className="form-row">
         <label>
-          Repeat
+          {t('Repeat')}
           <select value={repeat} onChange={(e) => setRepeat(e.target.value as Repeat)}>
             {REPEATS.map((value) => (
               <option key={value} value={value}>
-                {REPEAT_LABELS[value]}
+                {t(REPEAT_LABELS[value])}
               </option>
             ))}
           </select>
         </label>
         {repeat !== 'none' && (
           <label>
-            Repeat until (optional)
+            {t('Repeat until (optional)')}
             <input type="date" value={repeatUntil} onChange={(e) => setRepeatUntil(e.target.value)} />
           </label>
         )}
       </div>
       {existing && existing.repeat !== 'none' && (
-        <p className="hint">Changes apply to every occurrence of this repeating event.</p>
+        <p className="hint">{t('Changes apply to every occurrence of this repeating event.')}</p>
       )}
       <label>
-        Location
+        {t('Location')}
         <input value={location} onChange={(e) => setLocation(e.target.value)} />
       </label>
       <label>
-        Description
+        {t('Description')}
         <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
       </label>
       <label>
-        Email reminder
+        {t('Email reminder')}
         <select value={reminder} onChange={(e) => setReminder(e.target.value)}>
-          <option value="">No reminder</option>
+          <option value="">{t('No reminder')}</option>
           {options.map((option) => (
             <option key={option.minutes} value={option.minutes}>
-              {option.label}
+              {t(option.label)}
             </option>
           ))}
         </select>
@@ -201,7 +202,7 @@ function EventForm({ draft, friends, onClose, onSave, onDelete }: FormProps) {
 
       {friends && friends.length > 0 && (
         <fieldset className="friend-picker">
-          <legend>Invite</legend>
+          <legend>{t('Invite')}</legend>
           {friends.map((friend) => (
             <label className="check" key={friend.id}>
               <input
@@ -218,17 +219,20 @@ function EventForm({ draft, friends, onClose, onSave, onDelete }: FormProps) {
       )}
       {friends && friends.length === 0 && (
         <p className="hint">
-          To invite people, first add them in <Link to="/friends">Friends</Link>.
+          {tx('To invite people, first add them in {link}.', { link: <Link to="/friends">{t('Friends')}</Link> })}
         </p>
       )}
       <p className="hint">
-        The reminder is emailed to you{invited.size > 0 ? ' and to the people you invite' : ''}. Invited
-        people also get an invitation email when you save.
+        {t(
+          invited.size > 0
+            ? 'The reminder is emailed to you and to the people you invite. Invited people also get an invitation email when you save.'
+            : 'The reminder is emailed to you. Invited people also get an invitation email when you save.',
+        )}
       </p>
 
       {onDelete && (
         <button type="button" className="link-button danger-text" onClick={onDelete}>
-          Delete this event
+          {t('Delete this event')}
         </button>
       )}
     </FormModal>
@@ -243,20 +247,20 @@ function shiftCursor(cursor: Date, mode: Mode, by: number): Date {
 }
 
 function rangeTitle(cursor: Date, mode: Mode): string {
-  if (mode === 'month') return cursor.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
+  if (mode === 'month') return cursor.toLocaleDateString(locale(), { month: 'long', year: 'numeric' })
   if (mode === 'day') {
-    return cursor.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+    return cursor.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
   }
   const first = startOfWeek(cursor)
   const last = new Date(first)
   last.setDate(first.getDate() + 6)
   const day = (date: Date, withYear: boolean) =>
-    date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}) })
+    date.toLocaleDateString(locale(), { day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}) })
   return `${day(first, false)} – ${day(last, true)}`
 }
 
 function timeRange({ event, start, end }: Occurrence): string {
-  if (event.all_day) return 'All day'
+  if (event.all_day) return t('All day')
   return `${formatTime(start)} – ${formatTime(end)}`
 }
 
@@ -333,25 +337,25 @@ export default function Calendar() {
   }
 
   const addLabel = (day: Date) =>
-    `Add event on ${day.toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}`
+    t('Add event on {date}', { date: day.toLocaleDateString(locale(), { day: 'numeric', month: 'long' }) })
 
   return (
     <div className="page">
       <div className="page-header">
         <div className="calendar-nav">
-          <button type="button" className="icon-button" aria-label={`Previous ${mode}`} onClick={() => setCursor(shiftCursor(cursor, mode, -1))}>
+          <button type="button" className="icon-button" aria-label={t(`Previous ${mode}`)} onClick={() => setCursor(shiftCursor(cursor, mode, -1))}>
             <Icon name="left" />
           </button>
           <h2 aria-live="polite">{rangeTitle(cursor, mode)}</h2>
-          <button type="button" className="icon-button" aria-label={`Next ${mode}`} onClick={() => setCursor(shiftCursor(cursor, mode, 1))}>
+          <button type="button" className="icon-button" aria-label={t(`Next ${mode}`)} onClick={() => setCursor(shiftCursor(cursor, mode, 1))}>
             <Icon name="right" />
           </button>
           <button type="button" className="secondary" onClick={() => setCursor(startOfDay(new Date()))}>
-            Today
+            {t('Today')}
           </button>
         </div>
         <div className="toolbar">
-          <div className="segmented" role="group" aria-label="View">
+          <div className="segmented" role="group" aria-label={t('View')}>
             {MODES.map(({ id, label }) => (
               <button
                 key={id}
@@ -360,12 +364,12 @@ export default function Calendar() {
                 aria-pressed={mode === id}
                 onClick={() => setMode(id)}
               >
-                {label}
+                {t(label)}
               </button>
             ))}
           </div>
           <button type="button" onClick={() => newEventOn(mode === 'month' ? new Date() : cursor)}>
-            <Icon name="plus" size={18} /> New event
+            <Icon name="plus" size={18} /> {t('New event')}
           </button>
         </div>
       </div>
@@ -375,14 +379,14 @@ export default function Calendar() {
           {error}
         </p>
       )}
-      {loading && <p>Loading…</p>}
+      {loading && <p>{t('Loading…')}</p>}
 
       {mode === 'month' && (
-        <div className="calendar" role="grid" aria-label="Month">
+        <div className="calendar" role="grid" aria-label={t('Month')}>
           <div className="calendar-row calendar-head" role="row">
             {WEEKDAYS.map((name) => (
               <div key={name} role="columnheader">
-                {name}
+                {t(name)}
               </div>
             ))}
           </div>
@@ -412,12 +416,12 @@ export default function Calendar() {
           {days.map((day) => {
             const key = dateKey(day)
             const list = byDay.get(key) ?? []
-            const name = day.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
+            const name = day.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })
             return (
               <section key={key} className={key === todayKey ? 'agenda-day today' : 'agenda-day'} aria-label={name}>
                 <header>
                   <h3>
-                    {day.toLocaleDateString(undefined, { weekday: 'short' })}{' '}
+                    {day.toLocaleDateString(locale(), { weekday: 'short' })}{' '}
                     <span className="agenda-date">{day.getDate()}</span>
                   </h3>
                   <button type="button" className="icon-button" aria-label={addLabel(day)} onClick={() => newEventOn(day)}>
@@ -425,7 +429,7 @@ export default function Calendar() {
                   </button>
                 </header>
                 {list.length === 0 ? (
-                  <p className="hint">No events</p>
+                  <p className="hint">{t('No events')}</p>
                 ) : (
                   list.map((occurrence) => eventButton(occurrence, key, true))
                 )}
@@ -455,13 +459,13 @@ export default function Calendar() {
 
       {deleting && (
         <ConfirmDialog
-          title="Delete event"
+          title={t('Delete event')}
           message={
             deleting.repeat === 'none'
-              ? `Delete “${deleting.title}”?`
-              : `Delete “${deleting.title}” and all its repeats?`
+              ? t('Delete “{title}”?', { title: deleting.title })
+              : t('Delete “{title}” and all its repeats?', { title: deleting.title })
           }
-          confirmLabel="Delete"
+          confirmLabel={t('Delete')}
           onClose={() => setDeleting(null)}
           onConfirm={() => remove(deleting.id)}
         />

@@ -1,3 +1,4 @@
+import { count, t } from '../i18n'
 import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { adminApi, errorMessage } from '../api'
@@ -9,14 +10,14 @@ import { useViewMode } from '../common/useViewMode'
 
 function Status({ user }: { user: AdminUser }) {
   return user.is_confirmed ? (
-    <span className="badge">Confirmed</span>
+    <span className="badge">{t('Confirmed')}</span>
   ) : (
-    <span className="badge badge-danger">Not confirmed</span>
+    <span className="badge badge-danger">{t('Not confirmed')}</span>
   )
 }
 
 const stored = (user: AdminUser) =>
-  `${user.file_count} ${user.file_count === 1 ? 'file' : 'files'} · ${formatBytes(user.storage_used)}`
+  `${count(user.file_count, 'file')} · ${formatBytes(user.storage_used)}`
 
 /** Administrators only: everyone who registered. The server refuses anyone else. */
 export default function Users() {
@@ -42,7 +43,7 @@ export default function Users() {
     }
   }, [isAdmin])
 
-  if (loading) return <p>Loading…</p> // not known yet who is signed in
+  if (loading) return <p>{t('Loading…')}</p> // not known yet who is signed in
   if (!isAdmin) return <Navigate to="/" replace />
 
   const confirmed = users?.filter((user) => user.is_confirmed).length ?? 0
@@ -51,11 +52,11 @@ export default function Users() {
     <div className="page">
       <div className="page-header">
         <div>
-          <h2>Users</h2>
+          <h2>{t('Users')}</h2>
           <p className="hint">
             {users
-              ? `${users.length} registered, ${confirmed} confirmed. Newest first.`
-              : 'Everyone who registered.'}
+              ? t('{total} registered, {confirmed} confirmed. Newest first.', { total: users.length, confirmed })
+              : t('Everyone who registered.')}
           </p>
         </div>
         <ViewToggle mode={mode} onChange={setMode} />
@@ -67,19 +68,19 @@ export default function Users() {
         </p>
       )}
 
-      {!users && !error && <p>Loading…</p>}
+      {!users && !error && <p>{t('Loading…')}</p>}
 
       {users && mode === 'list' && (
         <div className="table-wrap">
           <table className="table">
             <thead>
               <tr>
-                <th>Email</th>
-                <th>Status</th>
-                <th>Registered</th>
-                <th>Confirmed</th>
-                <th>Files</th>
-                <th>Storage</th>
+                <th>{t('Email')}</th>
+                <th>{t('Status')}</th>
+                <th>{t('Registered')}</th>
+                <th>{t('Confirmed')}</th>
+                <th>{t('Files')}</th>
+                <th>{t('Storage')}</th>
               </tr>
             </thead>
             <tbody>
@@ -87,8 +88,8 @@ export default function Users() {
                 <tr key={user.id}>
                   <td>
                     <a href={`mailto:${user.email}`}>{user.email}</a>
-                    {user.is_admin && <span className="badge">Admin</span>}
-                    {user.id === me?.id && <span className="badge">You</span>}
+                    {user.is_admin && <span className="badge">{t('Admin')}</span>}
+                    {user.id === me?.id && <span className="badge">{t('You')}</span>}
                   </td>
                   <td>
                     <Status user={user} />
@@ -105,16 +106,16 @@ export default function Users() {
       )}
 
       {users && mode === 'grid' && (
-        <ul className="card-grid" aria-label="Users">
+        <ul className="card-grid" aria-label={t('Users')}>
           {users.map((user) => (
             <li key={user.id} aria-label={user.email}>
               <a href={`mailto:${user.email}`}>{user.email}</a>
               <span className="card-badges">
                 <Status user={user} />
-                {user.is_admin && <span className="badge">Admin</span>}
-                {user.id === me?.id && <span className="badge">You</span>}
+                {user.is_admin && <span className="badge">{t('Admin')}</span>}
+                {user.id === me?.id && <span className="badge">{t('You')}</span>}
               </span>
-              <span className="hint">Registered {formatDate(user.created_at)}</span>
+              <span className="hint">{t('Registered {date}', { date: formatDate(user.created_at) })}</span>
               <span className="hint">{stored(user)}</span>
             </li>
           ))}

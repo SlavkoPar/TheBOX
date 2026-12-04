@@ -1,3 +1,4 @@
+import { count, t } from '../i18n'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { packagesApi } from '../api'
@@ -13,8 +14,6 @@ import type { PickedItem } from '../common/items'
 import { useAction } from '../common/useAction'
 import { useCollection } from '../common/useCollection'
 import { useViewMode } from '../common/useViewMode'
-
-const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
 
 function itemsOf(pkg: Package): PickedItem[] {
   return [
@@ -43,7 +42,7 @@ function PackageForm({ pkg, onClose, onSave }: FormProps) {
   async function submit(event: FormEvent) {
     event.preventDefault()
     if (items.length === 0) {
-      setError('Add at least one file or folder.')
+      setError(t('Add at least one file or folder.'))
       return
     }
     const ids = (kind: PickedItem['kind']) => items.filter((i) => i.kind === kind).map((i) => i.id)
@@ -62,12 +61,12 @@ function PackageForm({ pkg, onClose, onSave }: FormProps) {
   if (picking) {
     // Escape and × go back to the form, so what was typed there is not lost.
     return (
-      <Modal title="Add files and folders" onClose={() => setPicking(false)} wide>
+      <Modal title={t('Add files and folders')} onClose={() => setPicking(false)} wide>
         <div className="form">
           <ItemPicker picked={items} onChange={setItems} />
           <div className="form-actions">
             <button type="button" onClick={() => setPicking(false)}>
-              Done
+              {t('Done')}
             </button>
           </div>
         </div>
@@ -76,32 +75,33 @@ function PackageForm({ pkg, onClose, onSave }: FormProps) {
   }
 
   return (
-    <Modal title={pkg ? 'Edit package' : 'New package'} onClose={onClose} wide>
+    <Modal title={pkg ? t('Edit package') : t('New package')} onClose={onClose} wide>
       <form className="form" onSubmit={submit}>
         <label>
-          Name
+          {t('Name')}
           <input value={name} required autoFocus onChange={(event) => setName(event.target.value)} />
         </label>
 
         <fieldset className="package-items">
-          <legend>Contents</legend>
-          {items.length === 0 && <p className="hint">Nothing added yet.</p>}
+          <legend>{t('Contents')}</legend>
+          {items.length === 0 && <p className="hint">{t('Nothing added yet.')}</p>}
           {items.length > 0 && (
-            <ul aria-label="Package contents">
+            <ul aria-label={t('Package contents')}>
               {items.map((item) => (
                 <li key={itemKey(item)}>
                   <span className="item-name">
                     <Icon name={item.kind === 'folder' ? 'folder' : 'file'} /> {item.name}
                   </span>
                   <small>
-                    {item.kind === 'folder' && 'folder · '}in {locationOf(item)}
+                    {item.kind === 'folder' && `${t('folder')} · `}
+                    {t('in {place}', { place: locationOf(item) })}
                   </small>
                   <span className="spacer" />
                   <button
                     type="button"
                     className="icon-button"
-                    aria-label={`Remove ${item.name}`}
-                    title="Remove from the package"
+                    aria-label={t('Remove {name}', { name: item.name })}
+                    title={t('Remove from the package')}
                     onClick={() => setItems(items.filter((other) => itemKey(other) !== itemKey(item)))}
                   >
                     <Icon name="close" />
@@ -111,20 +111,19 @@ function PackageForm({ pkg, onClose, onSave }: FormProps) {
             </ul>
           )}
           <button type="button" className="secondary" onClick={() => setPicking(true)}>
-            <Icon name="plus" size={18} /> Add files or folders
+            <Icon name="plus" size={18} /> {t('Add files or folders')}
           </button>
         </fieldset>
 
         <FriendPicker friends={friends} loadError={loadError} chosen={chosen} onChange={setChosen} />
 
         <label>
-          Message (optional)
+          {t('Message (optional)')}
           <textarea rows={3} value={message} onChange={(event) => setMessage(event.target.value)} />
         </label>
 
         <p className="hint">
-          Saving does not email anyone: press Send on the package when it is ready. A folder in a
-          package always shows what is in that folder now.
+          {t('Saving does not email anyone: press Send on the package when it is ready. A folder in a package always shows what is in that folder now.')}
         </p>
 
         {error && (
@@ -135,10 +134,10 @@ function PackageForm({ pkg, onClose, onSave }: FormProps) {
 
         <div className="form-actions">
           <button type="button" className="secondary" onClick={onClose} disabled={busy}>
-            Cancel
+            {t('Cancel')}
           </button>
           <button type="submit" disabled={busy}>
-            {pkg ? 'Save' : 'Create package'}
+            {pkg ? t('Save') : t('Create package')}
           </button>
         </div>
       </form>
@@ -157,12 +156,12 @@ type SendProps = {
 function SendDialog({ pkg, onClose, onSend }: SendProps) {
   const [result, setResult] = useState<ShareResult | null>(null)
   const { busy, error, run } = useAction()
-  const title = `Send “${pkg.name}”`
+  const title = t('Send “{name}”', { name: pkg.name })
   const problem =
     pkg.friends.length === 0
-      ? 'This package has no friends. Edit it to choose who gets it.'
+      ? t('This package has no friends. Edit it to choose who gets it.')
       : pkg.file_count === 0
-        ? 'This package has no files to send. Edit it to add some.'
+        ? t('This package has no files to send. Edit it to add some.')
         : ''
 
   if (result) {
@@ -171,22 +170,21 @@ function SendDialog({ pkg, onClose, onSend }: SendProps) {
         <div className="form">
           {result.sent.length > 0 && (
             <p className="notice" role="status">
-              Link emailed to {result.sent.join(', ')}.
+              {t('Link emailed to {emails}.', { emails: result.sent.join(', ') })}
             </p>
           )}
           {result.failed.length > 0 && (
             <p className="error" role="alert">
-              The email could not be sent to {result.failed.join(', ')}. You can send them the link
-              yourself.
+              {t('The email could not be sent to {emails}. You can send them the link yourself.', { emails: result.failed.join(', ') })}
             </p>
           )}
           <label>
-            Link
+            {t('Link')}
             <input readOnly value={result.link} onFocus={(event) => event.target.select()} />
           </label>
           <div className="form-actions">
             <button type="button" onClick={onClose}>
-              Done
+              {t('Done')}
             </button>
           </div>
         </div>
@@ -203,12 +201,14 @@ function SendDialog({ pkg, onClose, onSend }: SendProps) {
           </p>
         ) : (
           <p>
-            Email the link to {count(pkg.file_count, 'file')} to{' '}
-            {pkg.friends.map((r) => r.email).join(', ')}?
+            {t('Email the link to {files} to {emails}?', {
+              files: count(pkg.file_count, 'file'),
+              emails: pkg.friends.map((r) => r.email).join(', '),
+            })}
           </p>
         )}
         {pkg.sends.length > 0 && !problem && (
-          <p className="hint">Already sent {count(pkg.sends.length, 'time')}. This sends it again.</p>
+          <p className="hint">{t('Already sent {times}. This sends it again.', { times: count(pkg.sends.length, 'time') })}</p>
         )}
         {error && (
           <p className="error" role="alert">
@@ -217,14 +217,14 @@ function SendDialog({ pkg, onClose, onSend }: SendProps) {
         )}
         <div className="form-actions">
           <button type="button" className="secondary" onClick={onClose} disabled={busy}>
-            Cancel
+            {t('Cancel')}
           </button>
           <button
             type="button"
             disabled={busy || problem !== ''}
             onClick={() => run(async () => setResult(await onSend()))}
           >
-            <Icon name="send" size={18} /> Send
+            <Icon name="send" size={18} /> {t('Send')}
           </button>
         </div>
       </div>
@@ -241,19 +241,19 @@ function SendRecord({ send }: { send: PackageSend }) {
         {formatDate(send.sent_at)}, {formatTime(send.sent_at)}
       </strong>
       <span>
-        To{' '}
+        {t('To')}{' '}
         {send.friends.map((r, index) => (
           <span key={r.email}>
             {index > 0 && ', '}
             {r.name ? `${r.name} (${r.email})` : r.email}
-            {!r.sent && <span className="badge badge-danger">not delivered</span>}
+            {!r.sent && <span className="badge badge-danger">{t('not delivered')}</span>}
           </span>
         ))}
       </span>
       <span className="hint">
         {send.items
           .map((item) =>
-            item.kind === 'folder' ? `${item.name} (folder, ${count(item.file_count ?? 0, 'file')})` : item.name,
+            item.kind === 'folder' ? t('{name} (folder, {files})', { name: item.name, files: count(item.file_count ?? 0, 'file') }) : item.name,
           )
           .join(', ')}
       </span>
@@ -287,37 +287,38 @@ function PackageCard({ pkg, onEdit, onSend, onDelete }: CardProps) {
     <li aria-label={pkg.name}>
       <div className="package-head">
         <h3>{pkg.name}</h3>
-        {pkg.expired && <span className="badge badge-danger">Link expired</span>}
-        {!last && <span className="badge">Not sent yet</span>}
+        {pkg.expired && <span className="badge badge-danger">{t('Link expired')}</span>}
+        {!last && <span className="badge">{t('Not sent yet')}</span>}
         <span className="spacer" />
-        <button type="button" onClick={onSend} aria-label={`Send ${pkg.name}`}>
-          <Icon name="send" size={18} /> {last ? 'Send again' : 'Send'}
+        <button type="button" onClick={onSend} aria-label={t('Send {name}', { name: pkg.name })}>
+          <Icon name="send" size={18} /> {last ? t('Send again') : t('Send')}
         </button>
-        <button type="button" className="icon-button" aria-label={`Edit ${pkg.name}`} title="Edit" onClick={onEdit}>
+        <button type="button" className="icon-button" aria-label={t('Edit {name}', { name: pkg.name })} title={t('Edit')} onClick={onEdit}>
           <Icon name="edit" />
         </button>
-        <button type="button" className="icon-button" aria-label={`Delete ${pkg.name}`} title="Delete" onClick={onDelete}>
+        <button type="button" className="icon-button" aria-label={t('Delete {name}', { name: pkg.name })} title={t('Delete')} onClick={onDelete}>
           <Icon name="trash" />
         </button>
       </div>
 
       <p className="hint">
-        {count(pkg.file_count, 'file')} · to {pkg.friends.map((r) => r.email).join(', ') || 'nobody yet'}
-        {last && ` · last sent ${formatDate(last.sent_at)}`}
-        {pkg.expires_at && !pkg.expired && ` · link works until ${formatDate(pkg.expires_at)}`}
+        {count(pkg.file_count, 'file')} ·{' '}
+        {t('to {emails}', { emails: pkg.friends.map((r) => r.email).join(', ') || t('nobody yet') })}
+        {last && ` · ${t('last sent {date}', { date: formatDate(last.sent_at) })}`}
+        {pkg.expires_at && !pkg.expired && ` · ${t('link works until {date}', { date: formatDate(pkg.expires_at) })}`}
       </p>
 
       {pkg.folders.length + pkg.files.length === 0 ? (
-        <p className="hint">Its files and folders were deleted.</p>
+        <p className="hint">{t('Its files and folders were deleted.')}</p>
       ) : (
-        <ul className="package-contents" aria-label={`Contents of ${pkg.name}`}>
+        <ul className="package-contents" aria-label={t('Contents of {name}', { name: pkg.name })}>
           {pkg.folders.map((folder) => (
             <li key={`folder-${folder.id}`}>
               <span className="item-name">
                 <Icon name="folder" size={18} /> {folder.name}
               </span>
               <small>
-                {count(folder.file_count, 'file')} · in {locationOf(folder)}
+                {count(folder.file_count, 'file')} · {t('in {place}', { place: locationOf(folder) })}
               </small>
             </li>
           ))}
@@ -326,7 +327,7 @@ function PackageCard({ pkg, onEdit, onSend, onDelete }: CardProps) {
               <span className="item-name">
                 <Icon name={file.is_encrypted ? 'lock' : 'file'} size={18} /> {file.name}
               </span>
-              <small>in {locationOf(file)}</small>
+              <small>{t('in {place}', { place: locationOf(file) })}</small>
             </li>
           ))}
         </ul>
@@ -338,19 +339,19 @@ function PackageCard({ pkg, onEdit, onSend, onDelete }: CardProps) {
         <input
           readOnly
           value={pkg.link}
-          aria-label={`Link of ${pkg.name}`}
+          aria-label={t('Link of {name}', { name: pkg.name })}
           onFocus={(event) => event.target.select()}
         />
         <button type="button" className="secondary" onClick={copy}>
-          {copied ? 'Copied' : 'Copy'}
+          {copied ? t('Copied') : t('Copy')}
         </button>
       </div>
-      {copyError && <p className="hint">Could not copy. Select the link and copy it yourself.</p>}
+      {copyError && <p className="hint">{t('Could not copy. Select the link and copy it yourself.')}</p>}
 
       {pkg.sends.length > 0 && (
         <details className="package-history">
-          <summary>History: sent {count(pkg.sends.length, 'time')}</summary>
-          <ul aria-label={`History of ${pkg.name}`}>
+          <summary>{t('History: sent {times}', { times: count(pkg.sends.length, 'time') })}</summary>
+          <ul aria-label={t('History of {name}', { name: pkg.name })}>
             {pkg.sends.map((send) => (
               <SendRecord key={send.id} send={send} />
             ))}
@@ -374,16 +375,15 @@ export default function Packages() {
     <div className="page">
       <div className="page-header">
         <div>
-          <h2>Packages</h2>
+          <h2>{t('Packages')}</h2>
           <p className="hint">
-            Put files and folders from anywhere in Drive and Photos behind one link, send it to
-            friends, and keep a record of what was sent.
+            {t('Put files and folders from anywhere in Drive and Photos behind one link, send it to friends, and keep a record of what was sent.')}
           </p>
         </div>
         <div className="toolbar">
           <ViewToggle mode={mode} onChange={setMode} />
           <button type="button" onClick={() => setEditing('new')}>
-            <Icon name="plus" size={18} /> New package
+            <Icon name="plus" size={18} /> {t('New package')}
           </button>
         </div>
       </div>
@@ -395,11 +395,11 @@ export default function Packages() {
       )}
 
       {loading ? (
-        <p>Loading…</p>
+        <p>{t('Loading…')}</p>
       ) : items.length === 0 ? (
-        <p className="empty">No packages yet. Create one to send files to your friends.</p>
+        <p className="empty">{t('No packages yet. Create one to send files to your friends.')}</p>
       ) : (
-        <ul className={mode === 'grid' ? 'package-list grid' : 'package-list'} aria-label="Packages">
+        <ul className={mode === 'grid' ? 'package-list grid' : 'package-list'} aria-label={t('Packages')}>
           {items.map((pkg) => (
             <PackageCard
               key={pkg.id}
@@ -434,9 +434,9 @@ export default function Packages() {
 
       {deleting && (
         <ConfirmDialog
-          title="Delete package"
-          message={`Delete “${deleting.name}” and its history? Its link stops working. The files stay in Drive and Photos.`}
-          confirmLabel="Delete"
+          title={t('Delete package')}
+          message={t('Delete “{name}” and its history? Its link stops working. The files stay in Drive and Photos.', { name: deleting.name })}
+          confirmLabel={t('Delete')}
           onClose={() => setDeleting(null)}
           onConfirm={() => remove(deleting.id)}
         />

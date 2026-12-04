@@ -1,3 +1,4 @@
+import { t, tx } from '../i18n'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -30,17 +31,17 @@ function usePolling(tick: () => void, ms: number) {
 function dayLabel(iso: string): string {
   const key = dateKey(new Date(iso))
   const today = new Date()
-  if (key === dateKey(today)) return 'Today'
+  if (key === dateKey(today)) return t('Today')
   today.setDate(today.getDate() - 1)
-  return key === dateKey(today) ? 'Yesterday' : formatDate(iso)
+  return key === dateKey(today) ? t('Yesterday') : formatDate(iso)
 }
 
 /** A message in a few words: its text, or the names of the files it carries. */
 function summaryOf(message: ChatMessage): string {
   const files = message.files ?? []
   if (message.body) return message.body
-  if (files.length === 0) return 'Files that are no longer available'
-  return files.length === 1 ? files[0].name : `${files[0].name} and ${files.length - 1} more`
+  if (files.length === 0) return t('Files that are no longer available')
+  return files.length === 1 ? files[0].name : t('{name} and {n} more', { name: files[0].name, n: files.length - 1 })
 }
 
 type SentFilesProps = {
@@ -52,10 +53,10 @@ type SentFilesProps = {
 function SentFiles({ message, onUnlock }: SentFilesProps) {
   const files = message.files ?? []
   if (files.length === 0) {
-    return message.body ? null : <span className="bubble-text hint">The files are no longer available.</span>
+    return message.body ? null : <span className="bubble-text hint">{t('The files are no longer available.')}</span>
   }
   return (
-    <ul className="bubble-files" aria-label="Files">
+    <ul className="bubble-files" aria-label={t('Files')}>
       {files.map((file) => {
         const isImage = file.mime_type.startsWith('image/')
         if (file.is_encrypted) {
@@ -64,12 +65,12 @@ function SentFiles({ message, onUnlock }: SentFilesProps) {
               <button
                 type="button"
                 className="link-button bubble-file"
-                aria-label={`Unlock and download ${file.name}`}
+                aria-label={t('Unlock and download {name}', { name: file.name })}
                 onClick={() => onUnlock(file)}
               >
                 <Icon name="lock" size={18} /> {file.name}
               </button>
-              <small>{formatBytes(file.size)} · encrypted</small>
+              <small>{formatBytes(file.size)} · {t('encrypted')}</small>
             </li>
           )
         }
@@ -80,7 +81,7 @@ function SentFiles({ message, onUnlock }: SentFilesProps) {
               href={messengerApi.fileUrl(message.id, file.id, !VIEWABLE_TYPES.includes(file.mime_type))}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`Open ${file.name}`}
+              aria-label={t('Open {name}', { name: file.name })}
             >
               {isImage ? (
                 <img src={messengerApi.thumbUrl(message.id, file.id)} alt={file.name} loading="lazy" />
@@ -94,8 +95,8 @@ function SentFiles({ message, onUnlock }: SentFilesProps) {
             <a
               className="icon-button"
               href={messengerApi.fileUrl(message.id, file.id, true)}
-              aria-label={`Download ${file.name}`}
-              title="Download"
+              aria-label={t('Download {name}', { name: file.name })}
+              title={t('Download')}
             >
               <Icon name="download" size={16} />
             </a>
@@ -109,7 +110,7 @@ function SentFiles({ message, onUnlock }: SentFilesProps) {
 /** Green dot next to the name of someone who is signed in right now. */
 function OnlineDot({ person }: { person: Conversation | undefined }) {
   if (!person?.online) return null
-  return <span className="online-dot" role="img" aria-label="Online" title="Online" />
+  return <span className="online-dot" role="img" aria-label={t('Online')} title={t('Online')} />
 }
 
 type ChatProps = {
@@ -207,7 +208,7 @@ function Chat({ person, onChange }: ChatProps) {
   }
 
   return (
-    <section className="chat" aria-label={`Chat with ${person.name}`}>
+    <section className="chat" aria-label={t('Chat with {name}', { name: person.name })}>
       {person.friend_id === null && (
         <button
           type="button"
@@ -215,7 +216,7 @@ function Chat({ person, onChange }: ChatProps) {
           disabled={adding.busy}
           onClick={addToFriends}
         >
-          <Icon name="plus" size={16} /> Add to friends
+          <Icon name="plus" size={16} /> {t('Add to friends')}
         </button>
       )}
 
@@ -225,12 +226,12 @@ function Chat({ person, onChange }: ChatProps) {
         </p>
       )}
 
-      <div className="chat-messages" role="log" aria-label="Messages">
+      <div className="chat-messages" role="log" aria-label={t('Messages')}>
         {!loaded && !loadError ? (
-          <p className="hint">Loading…</p>
+          <p className="hint">{t('Loading…')}</p>
         ) : messages.length === 0 ? (
           <p className="hint chat-empty">
-            No messages yet. Write the first one: {person.name} gets an email saying a message is waiting.
+            {t('No messages yet. Write the first one: {name} gets an email saying a message is waiting.', { name: person.name })}
           </p>
         ) : (
           messages.map((message, index) => {
@@ -244,15 +245,15 @@ function Chat({ person, onChange }: ChatProps) {
                     <button
                       type="button"
                       className="icon-button chat-delete"
-                      aria-label={`Delete message: ${summaryOf(message).slice(0, 40)}`}
-                      title="Delete"
+                      aria-label={t('Delete message: {name}', { name: summaryOf(message).slice(0, 40) })}
+                      title={t('Delete')}
                       onClick={() => setDeleting(message)}
                     >
                       <Icon name="trash" size={16} />
                     </button>
                   )}
                   <div className="bubble">
-                    <span className="visually-hidden">{message.mine ? 'You: ' : `${person.name}: `}</span>
+                    <span className="visually-hidden">{message.mine ? `${t('You')}: ` : `${person.name}: `}</span>
                     {message.body && <span className="bubble-text">{message.body}</span>}
                     <SentFiles message={message} onUnlock={(file) => setUnlocking({ message, file })} />
                     <time dateTime={message.created_at}>{formatTime(message.created_at)}</time>
@@ -272,7 +273,7 @@ function Chat({ person, onChange }: ChatProps) {
       )}
 
       {attached.length > 0 && (
-        <ul className="chat-attached" aria-label="Attached">
+        <ul className="chat-attached" aria-label={t('Attached')}>
           {attached.map((item) => (
             <li key={itemKey(item)} title={locationOf(item)}>
               <Icon name={item.kind === 'folder' ? 'folder' : 'file'} size={16} />
@@ -280,8 +281,8 @@ function Chat({ person, onChange }: ChatProps) {
               <button
                 type="button"
                 className="icon-button"
-                aria-label={`Remove ${item.name}`}
-                title="Remove"
+                aria-label={t('Remove {name}', { name: item.name })}
+                title={t('Remove')}
                 onClick={() => setAttached((current) => current.filter((other) => itemKey(other) !== itemKey(item)))}
               >
                 <Icon name="close" size={14} />
@@ -295,15 +296,15 @@ function Chat({ person, onChange }: ChatProps) {
         <button
           type="button"
           className="icon-button"
-          aria-label="Attach files"
-          title="Attach files from Drive and Photos"
+          aria-label={t('Attach files')}
+          title={t('Attach files from Drive and Photos')}
           onClick={() => setPicking(true)}
         >
           <Icon name="attach" />
         </button>
         <textarea
-          aria-label={`Message to ${person.name}`}
-          placeholder="Write a message…"
+          aria-label={t('Message to {name}', { name: person.name })}
+          placeholder={t('Write a message…')}
           rows={1}
           maxLength={4000}
           value={text}
@@ -311,30 +312,30 @@ function Chat({ person, onChange }: ChatProps) {
           onKeyDown={onKeyDown}
         />
         <button type="submit" disabled={(!text.trim() && attached.length === 0) || sending.busy}>
-          <Icon name="send" size={18} /> Send
+          <Icon name="send" size={18} /> {t('Send')}
         </button>
       </form>
 
       {deleting && (
         <ConfirmDialog
-          title="Delete message"
-          message={`Delete this message for both of you? "${summaryOf(deleting).slice(0, 80)}"`}
-          confirmLabel="Delete"
+          title={t('Delete message')}
+          message={t('Delete this message for both of you? "{name}"', { name: summaryOf(deleting).slice(0, 80) })}
+          confirmLabel={t('Delete')}
           onClose={() => setDeleting(null)}
           onConfirm={() => remove(deleting)}
         />
       )}
 
       {picking && (
-        <Modal title="Attach files and folders" onClose={() => setPicking(false)} wide>
+        <Modal title={t('Attach files and folders')} onClose={() => setPicking(false)} wide>
           <div className="form">
             <ItemPicker picked={attached} onChange={setAttached} />
             <p className="hint">
-              {person.name} can view and download them here, until you delete the message or the file.
+              {t('{name} can view and download them here, until you delete the message or the file.', { name: person.name })}
             </p>
             <div className="form-actions">
               <button type="button" onClick={() => setPicking(false)}>
-                Done
+                {t('Done')}
               </button>
             </div>
           </div>
@@ -343,14 +344,14 @@ function Chat({ person, onChange }: ChatProps) {
 
       {unlocking && (
         <PromptDialog
-          title={`Unlock ${unlocking.file.name}`}
-          label="Password"
+          title={t('Unlock {name}', { name: unlocking.file.name })}
+          label={t('Password')}
           type="password"
-          submitLabel="Download"
+          submitLabel={t('Download')}
           hint={
             unlocking.message.mine
-              ? 'This document is encrypted. Enter its password.'
-              : `This document is encrypted. Ask ${person.name} for the password.`
+              ? t('This document is encrypted. Enter its password.')
+              : t('This document is encrypted. Ask {name} for the password.', { name: person.name })
           }
           onClose={() => setUnlocking(null)}
           onSubmit={async (password) => {
@@ -413,9 +414,9 @@ export default function MessengerPanel({ open, peer, onOpen, onClose }: PanelPro
       <button
         type="button"
         className="icon-button chat-toggle app-messenger"
-        aria-label={unread > 0 ? `Messenger, ${unread} unread` : 'Messenger'}
+        aria-label={unread > 0 ? t('Messenger, {n} unread', { n: unread }) : t('Messenger')}
         aria-expanded={open}
-        title="Messenger"
+        title={t('Messenger')}
         onClick={() => (open ? onClose() : onOpen())}
       >
         <Icon name="chat" size={22} />
@@ -423,14 +424,14 @@ export default function MessengerPanel({ open, peer, onOpen, onClose }: PanelPro
       </button>
 
       {open && (
-        <aside className="messenger-panel" aria-label="Messenger">
+        <aside className="messenger-panel" aria-label={t('Messenger')}>
           <header className="chat-header">
             {peer && (
               <button
                 type="button"
                 className="icon-button"
-                aria-label="Back to all chats"
-                title="All chats"
+                aria-label={t('Back to all chats')}
+                title={t('All chats')}
                 onClick={() => onOpen('')}
               >
                 <Icon name="left" />
@@ -438,19 +439,19 @@ export default function MessengerPanel({ open, peer, onOpen, onClose }: PanelPro
             )}
             <div className="chat-who">
               <strong>
-                {peer ? (person?.name ?? peer) : 'Messenger'}
+                {peer ? (person?.name ?? peer) : t('Messenger')}
                 {peer && <OnlineDot person={person} />}
               </strong>
               <span className="hint">
-                {!peer ? 'Chat with your friends' : person && person.name !== peer ? peer : ''}
+                {!peer ? t('Chat with your friends') : person && person.name !== peer ? peer : ''}
               </span>
             </div>
             <span className="spacer" />
             <button
               type="button"
               className="icon-button"
-              aria-label="Close Messenger"
-              title="Close"
+              aria-label={t('Close Messenger')}
+              title={t('Close')}
               onClick={onClose}
             >
               <Icon name="close" />
@@ -464,29 +465,34 @@ export default function MessengerPanel({ open, peer, onOpen, onClose }: PanelPro
           )}
 
           {loading ? (
-            <p>Loading…</p>
+            <p>{t('Loading…')}</p>
           ) : person ? (
             <Chat key={person.email} person={person} onChange={reload} />
           ) : peer ? (
             <p className="empty">
-              {peer} is not one of your friends. Add them in{' '}
-              <Link to="/friends" onClick={onClose}>
-                Friends
-              </Link>{' '}
-              to chat.
+              {tx('{peer} is not one of your friends. Add them in {link} to chat.', {
+                peer,
+                link: (
+                  <Link to="/friends" onClick={onClose}>
+                    {t('Friends')}
+                  </Link>
+                ),
+              })}
             </p>
           ) : people.length === 0 ? (
             !error && (
               <p className="empty">
-                No one to chat with yet. Add your friends in{' '}
-                <Link to="/friends" onClick={onClose}>
-                  Friends
-                </Link>
-                .
+                {tx('No one to chat with yet. Add your friends in {link}.', {
+                  link: (
+                    <Link to="/friends" onClick={onClose}>
+                      {t('Friends')}
+                    </Link>
+                  ),
+                })}
               </p>
             )
           ) : (
-            <nav className="chat-people" aria-label="Chats">
+            <nav className="chat-people" aria-label={t('Chats')}>
               <ul>
                 {people.map((other) => (
                   <li key={other.email}>
@@ -497,13 +503,13 @@ export default function MessengerPanel({ open, peer, onOpen, onClose }: PanelPro
                           <OnlineDot person={other} />
                         </strong>
                         {other.unread > 0 && (
-                          <span className="badge unread" aria-label={`${other.unread} unread`}>
+                          <span className="badge unread" aria-label={t('{n} unread', { n: other.unread })}>
                             {other.unread}
                           </span>
                         )}
                       </span>
                       <span className="hint chat-last">
-                        {other.last ? `${other.last.mine ? 'You: ' : ''}${summaryOf(other.last)}` : 'No messages yet'}
+                        {other.last ? `${other.last.mine ? `${t('You')}: ` : ''}${summaryOf(other.last)}` : t('No messages yet')}
                       </span>
                     </button>
                   </li>

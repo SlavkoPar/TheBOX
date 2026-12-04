@@ -1,3 +1,5 @@
+import { t } from './i18n'
+
 // Typed client for the backend API. Everything that talks to /api goes through here.
 
 export class ApiError extends Error {
@@ -12,7 +14,8 @@ export class ApiError extends Error {
 }
 
 export function errorMessage(err: unknown): string {
-  return err instanceof Error ? err.message : 'Something went wrong.'
+  // Messages of the server are in English: the known ones are translated, the rest shown as they are.
+  return t(err instanceof Error ? err.message : 'Something went wrong.')
 }
 
 // --- Transport ----------------------------------------------------------------

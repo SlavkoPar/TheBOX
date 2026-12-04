@@ -1,3 +1,5 @@
+import { t } from '../i18n'
+import LanguageSelect from '../common/LanguageSelect'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
@@ -79,7 +81,7 @@ function AppLinks({ className, iconSize, onNavigate }: AppLinksProps) {
       to={app.path}
       className={`${className} app-${app.id}`}
       aria-current={current?.id === app.id ? 'page' : undefined}
-      title={app.name}
+      title={t(app.name)}
       onClick={(event) => {
         onNavigate?.()
         // The Messenger opens as a panel over the page you are on
@@ -92,16 +94,16 @@ function AppLinks({ className, iconSize, onNavigate }: AppLinksProps) {
       <span className="app-icon">
         <Icon name={app.icon} size={iconSize} />
       </span>
-      <span className="app-name">{app.name}</span>
+      <span className="app-name">{t(app.name)}</span>
     </Link>
   ))
 }
 
 function AppsMenu() {
   return (
-    <HeaderMenu label="Apps" icon="grid">
+    <HeaderMenu label={t('Apps')} icon="grid">
       {(close) => (
-        <nav className="apps-grid" aria-label="Apps">
+        <nav className="apps-grid" aria-label={t('Apps')}>
           <AppLinks className="app-link" iconSize={24} onNavigate={close} />
         </nav>
       )}
@@ -123,10 +125,10 @@ function ProfileMenu() {
   }
 
   return (
-    <HeaderMenu label="Account" icon="user">
+    <HeaderMenu label={t('Account')} icon="user">
       {() => (
         <div className="profile-panel">
-          <p className="hint">Signed in as</p>
+          <p className="hint">{t('Signed in as')}</p>
           <p className="profile-email">{user?.email}</p>
           {error && (
             <p className="error" role="alert">
@@ -134,7 +136,7 @@ function ProfileMenu() {
             </p>
           )}
           <button type="button" className="secondary" onClick={signOut}>
-            Sign out
+            {t('Sign out')}
           </button>
         </div>
       )}
@@ -168,16 +170,17 @@ export default function AppLayout() {
             <span className="app-icon">
               <Icon name={current.icon} size={18} />
             </span>
-            {current.name}
+            {t(current.name)}
           </span>
         )}
         <span className="spacer" />
+        <LanguageSelect />
         <MessengerPanel open={chat.open} peer={chat.peer} onOpen={openChat} onClose={closeChat} />
         <AppsMenu />
         <ProfileMenu />
       </header>
       <div className="shell-body">
-        <nav className="side-bar" aria-label="App shortcuts">
+        <nav className="side-bar" aria-label={t('App shortcuts')}>
           <AppLinks className="side-link" iconSize={20} />
         </nav>
         <main className="shell-main">

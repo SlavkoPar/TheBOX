@@ -1,6 +1,8 @@
+import { t, useLang } from './i18n'
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import './App.css'
 import { useAuth } from './auth'
+import LanguageSelect from './common/LanguageSelect'
 import AppLayout from './layout/AppLayout'
 import Calendar from './pages/Calendar'
 import Confirm from './pages/Confirm'
@@ -21,7 +23,7 @@ import Users from './pages/Users'
 /** Signed-in area: redirects to the sign-in page when there is no user. */
 function RequireAuth() {
   const { user, loading } = useAuth()
-  if (loading) return <p className="page-loading">Loading…</p>
+  if (loading) return <p className="page-loading">{t('Loading…')}</p>
   return user ? <AppLayout /> : <Navigate to="/login" replace />
 }
 
@@ -31,14 +33,17 @@ function AuthPages() {
   return (
     <main className="auth-pages">
       <h1>TheBOX</h1>
-      {loading ? <p>Loading…</p> : <Outlet />}
+      {loading ? <p>{t('Loading…')}</p> : <Outlet />}
+      <LanguageSelect />
     </main>
   )
 }
 
 export default function App() {
+  // The key remounts the pages when the language changes, so every text is drawn again.
+  const lang = useLang()
   return (
-    <Routes>
+    <Routes key={lang}>
       <Route element={<AuthPages />}>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />

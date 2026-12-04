@@ -116,7 +116,7 @@ button:disabled {
   border: 0;
   background: none;
   color: var(--accent);
-  text-align: left;
+  text-align: start;
   white-space: normal;
 }
 
@@ -188,7 +188,7 @@ small {
 }
 
 .badge {
-  margin-left: 6px;
+  margin-inline-start: 6px;
   padding: 0 7px;
   border-radius: 999px;
   font-size: 12px;
@@ -217,7 +217,7 @@ small {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  text-align: left;
+  text-align: start;
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: var(--shadow);
@@ -292,8 +292,8 @@ small {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding-left: 12px;
-  border-left: 1px solid var(--border);
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--border);
   color: var(--text-h);
 }
 
@@ -327,7 +327,7 @@ small {
   flex-direction: column;
   gap: 2px;
   padding: 10px 8px;
-  border-right: 1px solid var(--border);
+  border-inline-end: 1px solid var(--border);
 }
 
 .side-link {
@@ -372,7 +372,7 @@ small {
 
 .header-panel {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   top: calc(100% + 6px);
   z-index: 20;
   padding: 8px;
@@ -497,7 +497,7 @@ small {
 .table th,
 .table td {
   padding: 5px 10px;
-  text-align: left;
+  text-align: start;
   vertical-align: middle;
 }
 
@@ -532,7 +532,7 @@ small {
 
 td.row-actions {
   display: table-cell;
-  text-align: right;
+  text-align: end;
 }
 
 .item-name {
@@ -705,7 +705,8 @@ label.check,
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 5px 6px 5px 11px;
+  padding-block: 5px 5px;
+  padding-inline: 11px 6px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
@@ -750,7 +751,7 @@ label.check,
 .photo-check {
   position: absolute;
   top: 8px;
-  left: 8px;
+  inset-inline-start: 8px;
   width: 20px !important;
   height: 20px !important;
 }
@@ -760,7 +761,8 @@ label.check,
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  padding: 2px 2px 2px 8px;
+  padding-block: 2px 2px;
+  padding-inline: 8px 2px;
   font-size: 13px;
   color: var(--text-h);
 }
@@ -786,7 +788,8 @@ label.check,
 
 .share-files {
   margin: 0;
-  padding: 8px 12px 8px 28px;
+  padding-block: 8px 8px;
+  padding-inline: 28px 12px;
   max-height: 110px;
   overflow-y: auto;
   background: var(--surface);
@@ -839,7 +842,7 @@ label.check,
 .share-message {
   margin: 0;
   padding: 6px 12px;
-  border-left: 3px solid var(--accent);
+  border-inline-start: 3px solid var(--accent);
   background: var(--surface);
   color: var(--text-h);
   white-space: pre-wrap;
@@ -938,11 +941,11 @@ label.check,
   flex-direction: column;
   gap: 3px;
   border-top: 1px solid var(--border);
-  border-left: 1px solid var(--border);
+  border-inline-start: 1px solid var(--border);
 }
 
 .calendar-day:first-child {
-  border-left: 0;
+  border-inline-start: 0;
 }
 
 .calendar-day.other-month {
@@ -1181,7 +1184,7 @@ label.check,
 
 .package-list .package-history li {
   gap: 0;
-  padding-left: 10px;
+  padding-inline-start: 10px;
 }
 
 .package-head {
@@ -1253,8 +1256,8 @@ label.check,
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding-left: 12px;
-  border-left: 3px solid var(--border);
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--border);
   overflow-wrap: anywhere;
 }
 
@@ -1361,7 +1364,7 @@ label.check,
 
 .sheet tbody th {
   position: sticky;
-  left: 0;
+  inset-inline-start: 0;
 }
 
 .sheet td {
@@ -1389,7 +1392,7 @@ label.check,
 }
 
 .preview-list-item {
-  padding-left: 12px;
+  padding-inline-start: 12px;
 }
 
 .preview-table {
@@ -1398,7 +1401,7 @@ label.check,
 
 .preview-slides {
   margin: 0;
-  padding-left: 24px;
+  padding-inline-start: 24px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1456,7 +1459,7 @@ label.check,
   background: transparent;
   color: var(--text-h);
   white-space: normal;
-  text-align: left;
+  text-align: start;
 }
 
 .list-button span {
@@ -1488,7 +1491,8 @@ label.check,
 .subtask-list {
   list-style: none;
   margin: 0;
-  padding: 0 0 4px 34px;
+  padding-block: 0 4px;
+  padding-inline: 34px 0;
 }
 
 .subtask .task {
@@ -1530,11 +1534,11 @@ label.check,
 
 .segmented button {
   border-radius: 0;
-  margin-left: -1px;
+  margin-inline-start: -1px;
 }
 
 .segmented button:first-child {
-  margin-left: 0;
+  margin-inline-start: 0;
   border-radius: 6px 0 0 6px;
 }
 
@@ -1585,7 +1589,7 @@ label.check,
   flex-wrap: wrap;
   padding: 4px 6px;
   white-space: normal;
-  text-align: left;
+  text-align: start;
   font-size: 13px;
 }
 
@@ -1665,7 +1669,8 @@ label.check,
   flex-direction: column;
   gap: 3px;
   min-width: 0;
-  padding: 6px 6px 8px 11px;
+  padding-block: 6px 8px;
+  padding-inline: 11px 6px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   font-size: 14px;
@@ -1701,7 +1706,7 @@ label.check,
 }
 
 .card-badges .badge {
-  margin-left: 0;
+  margin-inline-start: 0;
 }
 
 /* ---------- Messenger: a panel that slides in from the right ---------- */
@@ -1714,7 +1719,7 @@ label.check,
 .chat-toggle .badge {
   position: absolute;
   top: -3px;
-  right: -5px;
+  inset-inline-end: -5px;
   padding: 0 5px;
   font-size: 11px;
   line-height: 16px;
@@ -1723,7 +1728,7 @@ label.check,
 .messenger-panel {
   position: fixed;
   top: 0;
-  right: 0;
+  inset-inline-end: 0;
   bottom: 0;
   z-index: 40; /* over the header, under dialogs */
   width: min(400px, 100vw);
@@ -1732,7 +1737,7 @@ label.check,
   gap: 8px;
   padding: 8px 10px 10px;
   background: var(--bg);
-  border-left: 1px solid var(--border);
+  border-inline-start: 1px solid var(--border);
   box-shadow: -8px 0 24px rgba(0, 0, 0, 0.12);
   animation: messenger-in 0.18s ease-out;
 }
@@ -1791,7 +1796,7 @@ label.check,
   border-radius: 6px;
   background: transparent;
   color: var(--text-h);
-  text-align: left;
+  text-align: start;
   white-space: normal;
 }
 
@@ -1818,7 +1823,7 @@ label.check,
 }
 
 .badge.unread {
-  margin-left: 0;
+  margin-inline-start: 0;
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 600;
@@ -1941,7 +1946,7 @@ label.check,
   gap: 4px;
   min-width: 0;
   overflow-wrap: anywhere;
-  text-align: left;
+  text-align: start;
 }
 
 .bubble-photo .bubble-file {
@@ -1979,7 +1984,8 @@ label.check,
   align-items: center;
   gap: 4px;
   max-width: 100%;
-  padding: 1px 2px 1px 8px;
+  padding-block: 1px 1px;
+  padding-inline: 8px 2px;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface);
@@ -2010,9 +2016,83 @@ label.check,
   display: inline-block;
   width: 9px;
   height: 9px;
-  margin-left: 6px;
+  margin-inline-start: 6px;
   border-radius: 50%;
   background: #2f9e44;
   box-shadow: 0 0 0 2px var(--bg);
   vertical-align: middle;
+}
+
+/* ---------- Language selector ---------- */
+
+.language-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text);
+}
+
+.language-select select {
+  padding: 4px 6px;
+  font-size: 14px;
+}
+
+.auth-pages .language-select {
+  margin-top: 16px;
+}
+
+/* ---------- Right-to-left languages ---------- */
+
+/* Most of the layout follows the direction by itself (logical properties above). */
+
+[dir='rtl'] .icon-dir {
+  transform: scaleX(-1);
+}
+
+[dir='rtl'] .messenger-panel {
+  box-shadow: 8px 0 24px rgba(0, 0, 0, 0.12);
+  animation-name: messenger-in-rtl;
+}
+
+@keyframes messenger-in-rtl {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+/*
+ * What people typed (names of files, tasks, events, messages) keeps the direction
+ * of its own letters, whatever the language of the interface.
+ */
+.item-name,
+.task-title,
+.task-notes,
+.event-title,
+.event-place,
+.bubble-text,
+.share-message,
+.photo-caption > span:first-child {
+  unicode-bidi: plaintext;
+}
+
+/* Addresses, phone numbers and links read left to right in every language. */
+input[type='email'],
+input[type='tel'],
+input[type='url'],
+input[readonly] {
+  direction: ltr;
+}
+
+[dir='rtl'] input[type='email'],
+[dir='rtl'] input[type='tel'],
+[dir='rtl'] input[type='url'],
+[dir='rtl'] input[readonly] {
+  text-align: right;
+}
+
+/* On a phone the header has no room for the globe next to the selector. */
+@media (max-width: 480px) {
+  .shell-header .language-select .icon {
+    display: none;
+  }
 }

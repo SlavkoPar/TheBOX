@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -13,16 +14,16 @@ export default function ForgotPassword() {
   function onSubmit(event: FormEvent) {
     event.preventDefault()
     setNotice('')
-    void run(async () => setNotice((await api.forgotPassword(email)).message))
+    void run(async () => setNotice(t((await api.forgotPassword(email)).message)))
   }
 
   return (
     <form className="card" onSubmit={onSubmit}>
-      <h2>Forgot your password?</h2>
-      <p className="hint">Enter your email address and we will send you a link to set a new one.</p>
+      <h2>{t('Forgot your password?')}</h2>
+      <p className="hint">{t('Enter your email address and we will send you a link to set a new one.')}</p>
 
       <label>
-        Email
+        {t('Email')}
         <input
           type="email"
           autoComplete="email"
@@ -44,10 +45,10 @@ export default function ForgotPassword() {
       )}
 
       <button type="submit" disabled={busy}>
-        Send the link
+        {t('Send the link')}
       </button>
       <p className="hint">
-        <Link to="/login">Back to sign in</Link>
+        <Link to="/login">{t('Back to sign in')}</Link>
       </p>
     </form>
   )

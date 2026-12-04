@@ -31,7 +31,9 @@ const PATHS = {
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
   repeat: 'M4 12V9a3 3 0 0 1 3-3h11M15 3l3 3-3 3M20 12v3a3 3 0 0 1-3 3H6M9 21l-3-3 3-3',
   list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
-  bell:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0',
+  bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0',
+  globe:
+    'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z',
 } as const
 
 export type IconName = keyof typeof PATHS
@@ -39,10 +41,13 @@ export type IconName = keyof typeof PATHS
 // Icons made of dots need round, thicker strokes to read as dots.
 const DOTTED: IconName[] = ['grid']
 
+// Arrows point the other way in right-to-left languages (see .icon-dir in App.css).
+const DIRECTIONAL: IconName[] = ['left', 'right']
+
 export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   return (
     <svg
-      className="icon"
+      className={DIRECTIONAL.includes(name) ? 'icon icon-dir' : 'icon'}
       width={size}
       height={size}
       viewBox="0 0 24 24"

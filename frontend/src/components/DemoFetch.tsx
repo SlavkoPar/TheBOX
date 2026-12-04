@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useCallback, useEffect, useState } from 'react'
 import { api, errorMessage } from '../api'
 import type { DemoData } from '../api'
@@ -34,9 +35,9 @@ export default function DemoFetch() {
 
   return (
     <div className="card">
-      <h2>Demo fetch</h2>
+      <h2>{t('Demo fetch')}</h2>
 
-      {state.status === 'loading' && <p>Loading…</p>}
+      {state.status === 'loading' && <p>{t('Loading…')}</p>}
 
       {state.status === 'error' && (
         <p className="error" role="alert">
@@ -68,7 +69,7 @@ export default function DemoFetch() {
         onClick={reload}
         disabled={state.status === 'loading'}
       >
-        Fetch again
+        {t('Fetch again')}
       </button>
     </div>
   )

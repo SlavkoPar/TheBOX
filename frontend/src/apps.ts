@@ -1,8 +1,10 @@
+import { count, t } from './i18n'
 import type { Summary, User } from './api'
 import type { IconName } from './common/icons'
 
 export type AppInfo = {
   id: string
+  /** in English; shown through t() */
   name: string
   path: string
   icon: IconName
@@ -32,8 +34,6 @@ export function appForPath(pathname: string): AppInfo | undefined {
   return APPS.find((app) => pathname === app.path || pathname.startsWith(`${app.path}/`))
 }
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
-
 /** What an app holds, in words ("3 folders · 12 documents"); '' while it is not known. */
 export function countsFor(appId: string, summary: Summary | null): string {
   const counts = summary?.[appId]
@@ -41,21 +41,21 @@ export function countsFor(appId: string, summary: Summary | null): string {
   const n = (key: string) => counts[key] ?? 0
   switch (appId) {
     case 'drive':
-      return `${plural(n('folders'), 'folder')} · ${plural(n('files'), 'document')}`
+      return `${count(n('folders'), 'folder')} · ${count(n('files'), 'document')}`
     case 'photos':
-      return `${plural(n('folders'), 'album')} · ${plural(n('files'), 'photo')}`
+      return `${count(n('folders'), 'album')} · ${count(n('files'), 'photo')}`
     case 'tasks':
-      return `${n('open')} open · ${n('done')} done`
+      return t('{open} open · {done} done', { open: n('open'), done: n('done') })
     case 'calendar':
-      return plural(n('events'), 'event')
+      return count(n('events'), 'event')
     case 'packages':
-      return plural(n('packages'), 'package')
+      return count(n('packages'), 'package')
     case 'friends':
-      return plural(n('friends'), 'friend')
+      return count(n('friends'), 'friend')
     case 'messenger':
-      return n('unread') ? `${n('unread')} unread` : 'No new messages'
+      return n('unread') ? t('{n} unread', { n: n('unread') }) : t('No new messages')
     case 'users':
-      return plural(n('users'), 'user')
+      return count(n('users'), 'user')
     default:
       return ''
   }

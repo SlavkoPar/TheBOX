@@ -1,3 +1,4 @@
+import { t, tx } from '../i18n'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { errorMessage, friendsApi } from '../api'
@@ -52,24 +53,24 @@ export default function FriendPicker({ friends, loadError, chosen, onChange }: P
         </p>
       )}
 
-      {friends === null && !loadError && <p>Loading friends…</p>}
+      {friends === null && !loadError && <p>{t('Loading friends…')}</p>}
 
       {friends !== null && friends.length === 0 && (
         <p className="empty">
-          You have no friends yet. <Link to="/friends">Add friends</Link> first.
+          {tx('You have no friends yet. {link} first.', { link: <Link to="/friends">{t('Add friends')}</Link> })}
         </p>
       )}
 
       {friends !== null && friends.length > 0 && (
         <fieldset className="friend-picker">
-          <legend>Send to</legend>
+          <legend>{t('Send to')}</legend>
           <label className="check">
             <input
               type="checkbox"
               checked={allChosen}
               onChange={() => onChange(allChosen ? new Set() : new Set(friends.map((r) => r.id)))}
             />
-            <strong>Everyone</strong>
+            <strong>{t('Everyone')}</strong>
           </label>
           {friends.map((friend) => (
             <label className="check" key={friend.id}>
