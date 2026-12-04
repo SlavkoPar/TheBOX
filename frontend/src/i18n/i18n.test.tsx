@@ -30,6 +30,8 @@ describe('count', () => {
     expect([1, 2].map((n) => count(n, 'folder'))).toEqual(['1 folder', '2 folders'])
     setLang('sr')
     expect([1, 3, 5, 21].map((n) => count(n, 'file'))).toEqual(['1 datoteka', '3 datoteke', '5 datoteka', '21 datoteka'])
+    setLang('es')
+    expect([1, 2, 1000000].map((n) => count(n, 'file'))).toEqual(['1 archivo', '2 archivos', '1000000 archivos'])
     setLang('ar')
     expect([1, 2, 5, 11].map((n) => count(n, 'file'))).toEqual(['ملف واحد', 'ملفان', '5 ملفات', '11 ملفًا'])
   })

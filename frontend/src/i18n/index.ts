@@ -7,9 +7,10 @@
 import { Fragment, createElement, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import ar from './ar'
+import es from './es'
 import sr from './sr'
 
-export type Lang = 'en' | 'ar' | 'sr'
+export type Lang = 'en' | 'ar' | 'sr' | 'es'
 
 /** Forms of "3 folders" by plural category; `#` stands for the number. */
 export type Plural = { zero?: string; one?: string; two?: string; few?: string; many?: string; other: string }
@@ -30,6 +31,7 @@ export const LANGUAGES: Language[] = [
   // Arabic letters, with the digits 0-9 the rest of the app uses
   { code: 'ar', name: 'العربية', dir: 'rtl', locale: 'ar-u-nu-latn', dictionary: ar },
   { code: 'sr', name: 'Srpski', dir: 'ltr', locale: 'sr-Latn', dictionary: sr },
+  { code: 'es', name: 'Español', dir: 'ltr', locale: 'es', dictionary: es },
 ]
 
 const STORAGE_KEY = 'thebox.lang'
